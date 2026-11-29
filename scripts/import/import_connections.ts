@@ -6,7 +6,7 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const HOST = atob("aHR0cHM6Ly9ueXRpbWVzLmNvbQ==");
 
-const REQUIRED_VARS = ["VITE_POCKETBASE_URL", "PB_SUPERUSER_EMAIL", "PB_SUPERUSER_PASSWORD"];
+const REQUIRED_VARS = ["LOCAL_POCKETBASE_URL", "PB_SUPERUSER_EMAIL", "PB_SUPERUSER_PASSWORD"];
 for (const variable of REQUIRED_VARS) {
   if (!process.env[variable]) {
     console.error(`Error: Missing required environment variable ${variable}`);
@@ -15,7 +15,7 @@ for (const variable of REQUIRED_VARS) {
 }
 
 console.log("Logging into PocketBase...");
-const pb = new PocketBase(process.env.VITE_POCKETBASE_URL);
+const pb = new PocketBase(process.env.LOCAL_POCKETBASE_URL);
 await pb.collection("_superusers").authWithPassword(process.env.PB_SUPERUSER_EMAIL as string, process.env.PB_SUPERUSER_PASSWORD as string);
 const archive = pb.collection("archive");
 

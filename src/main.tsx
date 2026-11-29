@@ -36,7 +36,7 @@ const StrandsApp = lazy(() => import("./routes/strands/App.tsx"));
 const CrypticApp = lazy(() => import("./routes/cryptic/App.tsx"));
 const BracketCityApp = lazy(() => import("./routes/brackets/App.tsx"));
 
-export const pb_url = import.meta.env.VITE_POCKETBASE_URL || location.origin;
+export const pb_url = location.origin;
 
 export const pb = new PocketBase(pb_url) as TypedPocketBase;
 
