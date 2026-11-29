@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { HStack, Loader, Rate, Stat, StatGroup, useBreakpointValue } from "rsuite";
 
-export function CustomPuzzleStats({ user, open, setOpen }: { user?: UsersRecord; open: boolean; setOpen: (open: boolean) => void }) {
+export function CustomPuzzleStats({ user, open }: { user?: UsersRecord; open: boolean }) {
   const [data, setData] = useState<CustomPuzzleDataResponse<string, number, number, object>[]>([]);
   const [loaded, setLoaded] = useState(false);
 
@@ -28,7 +28,6 @@ export function CustomPuzzleStats({ user, open, setOpen }: { user?: UsersRecord;
           console.error(err);
           setData([]);
           setLoaded(true);
-          setOpen(false);
           return;
         }
 

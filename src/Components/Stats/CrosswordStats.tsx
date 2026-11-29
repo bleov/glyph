@@ -37,17 +37,7 @@ function formatPublicationDate(dateStr: string) {
   return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString(undefined, { timeZone: "UTC" });
 }
 
-export function CrosswordStats({
-  type,
-  user,
-  open,
-  setOpen
-}: {
-  type: "mini" | "daily" | "midi";
-  user?: UsersRecord;
-  open: boolean;
-  setOpen: (open: boolean) => void;
-}) {
+export function CrosswordStats({ type, user, open }: { type: "mini" | "daily" | "midi"; user?: UsersRecord; open: boolean }) {
   const [data, setData] = useState<StatsRecord>(emptyStats);
   const [loaded, setLoaded] = useState(false);
   const [fastestTimeDate, setFastestTimeDate] = useState<string | null>(null);
@@ -77,7 +67,6 @@ export function CrosswordStats({
       async function fetchData() {
         if (!pb.authStore?.record) {
           setData(emptyStats);
-          setOpen(false);
           return;
         }
         let response: StatsRecord;

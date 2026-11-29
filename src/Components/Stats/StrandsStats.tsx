@@ -14,7 +14,7 @@ const emptyStrandsStats: StrandsStatsRecord = {
   wordsFound: 0
 };
 
-export function StrandsStats({ user, open }: { user?: UsersRecord; open: boolean; setOpen: (open: boolean) => void }) {
+export function StrandsStats({ user, open }: { user?: UsersRecord; open: boolean }) {
   const [data, setData] = useState<StrandsStatsResponse<number, number, number, number, number>>();
   const [loaded, setLoaded] = useState(false);
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import {
   Box,
@@ -24,6 +24,7 @@ import SignIn from "@/Components/SignIn";
 import Notifications from "./Components/Notifications";
 import { pb } from "./main";
 import { Stats, type StatType } from "./Components/Stats";
+import { GlobalState } from "./lib/GlobalState";
 
 function LinkGroup({ children, title, titleIcon }: { children: React.ReactNode; title: string; titleIcon?: React.ReactNode }) {
   return (

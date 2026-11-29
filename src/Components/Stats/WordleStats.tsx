@@ -13,7 +13,7 @@ type expandedWordleStatsResponse = WordleStatsResponse<{
   "6": number;
 }>;
 
-export function WordleStats({ user, open }: { user?: UsersRecord; open: boolean; setOpen: (open: boolean) => void }) {
+export function WordleStats({ user, open }: { user?: UsersRecord; open: boolean }) {
   const [data, setData] = useState<expandedWordleStatsResponse>();
   const [loaded, setLoaded] = useState(false);
 
