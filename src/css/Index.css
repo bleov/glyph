@@ -27,6 +27,25 @@
   .game-cards .link-group {
     height: fit-content;
   }
+
+  .rs-list-item.year-in-review::before {
+    z-index: 0;
+    pointer-events: none;
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #42a5f5;
+    background-image: url("/images/topography.svg");
+    background-size: 80%;
+    opacity: 15%;
+  }
+  .rs-list-item.year-in-review span {
+    font-weight: bolder;
+    font-size: 1.1em;
+  }
 }
 
 #root:has(.index) {
