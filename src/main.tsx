@@ -35,6 +35,7 @@ const WordleApp = lazy(() => import("./routes/wordle/App.tsx"));
 const StrandsApp = lazy(() => import("./routes/strands/App.tsx"));
 const CrypticApp = lazy(() => import("./routes/cryptic/App.tsx"));
 const BracketCityApp = lazy(() => import("./routes/brackets/App.tsx"));
+const YearInReview = lazy(() => import("./routes/year-in-review/YearInReview.tsx"));
 
 export const pb_url = location.origin;
 
@@ -119,6 +120,8 @@ function Main() {
 
             <Route path="/brackets" element={<Navigate to="/brackets/today" replace />} />
             <Route path="/brackets/:date" element={<BracketCityApp />} />
+
+            <Route path="/year-in-review" element={<YearInReview />} />
 
             <Route path="*" element={<NotFound />} />
           </Routes>

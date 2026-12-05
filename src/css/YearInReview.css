@@ -1,0 +1,34 @@
+@keyframes bg-pan {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 100% 100%;
+  }
+}
+
+#root:has(.year-in-review) {
+  margin-inline: 0;
+  width: 100%;
+}
+
+.rs-content.year-in-review {
+  &::before {
+    z-index: -1;
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    left: 0;
+    top: 0;
+    opacity: 5%;
+    background-image: url("/images/topography.svg");
+    /*animation: bg-pan 60s infinite linear alternate-reverse;*/
+  }
+
+  .rs-panel {
+    background-color: white;
+    width: max(300px, 80%);
+    margin-inline: auto;
+  }
+}
