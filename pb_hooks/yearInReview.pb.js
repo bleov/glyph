@@ -80,6 +80,7 @@ routerAdd("GET", "/api/year-in-review", (e) => {
   }
 
   const userIncompleteCrosswords = $app.countRecords("puzzle_state", $dbx.exp("user={:userId} AND complete=false " + inRange, { from, to, userId: user.id }));
+  const userCompleteCrosswords = $app.countRecords("puzzle_state", $dbx.exp("user={:userId} AND complete=true " + inRange, { from, to, userId: user.id }));
   const userTotalCrosswordTime = new DynamicModel({
     total: 0
   })
@@ -135,6 +136,7 @@ routerAdd("GET", "/api/year-in-review", (e) => {
     userActiveDays,
     userLongestActivityStreak,
     userIncompleteCrosswords,
+    userCompleteCrosswords,
     userTotalCrosswordTime: userTotalCrosswordTime.total,
     userCrosswordCompletionPercentile: userCrosswordCompletionPercentile.percentile,
     userFirstCrossword
