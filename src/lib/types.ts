@@ -233,3 +233,34 @@ export interface KrillionGame {
   date: string;
   prompts: KrillionPrompt[];
 }
+
+export interface YearInReviewResponse {
+  userCompleteMidis: number;
+  userCompleteConnections: number;
+  userCompleteCryptics: number;
+  userActiveDays: string[];
+  globalCompleteMinis: number;
+  globalCompleteBrackets: number;
+  userLongestActivityStreak: number;
+  userTotalCrosswordTime: number;
+  globalCompleteStrands: number;
+  userCompleteDailies: number;
+  userIncompleteCrosswords: number;
+  userCompleteCrosswords: number;
+  globalCompleteMidis: number;
+  globalCompleteConnections: number;
+  userCompleteMinis: number;
+  userCompleteWordles: number;
+  userCompleteBrackets: number;
+  userCompleteStrands: number;
+  userCrosswordCompletionPercentile: number;
+  userFirstCrossword?: {
+    created: string;
+    puzzle_id: string;
+    time: number;
+  };
+  globalCompleteDailies: number;
+  globalCompleteWordles: number;
+  globalCompleteCryptics: number;
+  globalTotalCrosswordTime: number;
+}

@@ -107,10 +107,11 @@ routerAdd("GET", "/api/year-in-review", (e) => {
 
   let userFirstCrossword = new DynamicModel({
     puzzle_id: "",
+    time: 0,
     created: ""
   });
   try {
-    $app.db().newQuery("SELECT created, puzzle_id FROM puzzle_state WHERE user={:userId} " + inRange + " ORDER BY created LIMIT 1").bind({ from, to, userId: user.id }).one(userFirstCrossword);
+    $app.db().newQuery("SELECT created, puzzle_id, time FROM leaderboard WHERE user={:userId} " + inRange + " ORDER BY created LIMIT 1").bind({ from, to, userId: user.id }).one(userFirstCrossword);
   } catch {
     userFirstCrossword = null;
   }
