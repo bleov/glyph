@@ -28,7 +28,20 @@
 
   .rs-panel {
     background-color: white;
-    width: max(300px, 80%);
+    width: clamp(300px, 80vw, 600px);
     margin-inline: auto;
+  }
+
+  .rs-btn {
+    border-radius: calc(var(--rs-btn-size, 2.25rem) / 2);
+  }
+
+  .bar {
+    background-color: #787c7e;
+    padding: 2px 8px;
+    color: white;
+    text-align: right;
+    min-width: 2.5ch;
+    box-sizing: border-box;
   }
 }

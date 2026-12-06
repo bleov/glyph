@@ -21,6 +21,7 @@
     "fuse.js": "^7.5.0",
     "localforage": "^1.10.0",
     "lucide-react": "^1.66.0",
+    "motion": "^12.23.12",
     "pocketbase": "^0.28.2",
     "posthog-js": "^1.445.1",
     "rdndmb-html5-to-touch": "^9.0.0",

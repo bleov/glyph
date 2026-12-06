@@ -5,22 +5,32 @@ import GlobalScreen from "./Components/GlobalScreen";
 import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
 import { pb } from "@/main";
 import type { YearInReviewResponse } from "@/lib/types";
-import CrosswordScreen from "./Components/CrosswordScreen";
-import IntroScreen from "./Components/IntroScreen";
+import CrosswordScreen from "./Components/TimeScreen";
 import { GlobalState } from "@/lib/GlobalState";
 import { Link } from "react-router";
+import CurvedLoop from "@/Components/React-Bits/CurvedLoop";
+import BreakdownScreen from "./Components/BreakdownScreen";
 
-type ReviewScreen = "start" | "intro" | "crossword" | "global" | "bento";
+type ReviewScreen = "start" | "crossword" | "breakdown" | "global";
 
 function StartScreen({ loading, onStart }: { loading: boolean; onStart: () => void }) {
   return (
     <VStack spacing={16}>
-      <Heading level={1}>Year in Review</Heading>
-      <Text align="center" width="100%">
-        Explore your stats from the past year.
-      </Text>
+      <CurvedLoop
+        marqueeText="Year in Review"
+        shape="wave"
+        speed={1.35}
+        curveAmount={150}
+        direction="right"
+        fontSize={84}
+        fontWeight={500}
+        separator="✦"
+        edgeFade={0}
+        interactive={false}
+        pauseOnHover={false}
+      />
       <Center width="100%">
-        <Button endIcon={<ArrowRightIcon />} appearance="primary" onClick={() => onStart()} loading={loading}>
+        <Button endIcon={<ArrowRightIcon />} appearance="primary" size="lg" onClick={() => onStart()} loading={loading}>
           Begin
         </Button>
       </Center>
@@ -58,7 +68,7 @@ export default function YearInReview() {
       setLoading(false);
     }
 
-    setReviewScreen("intro");
+    setReviewScreen("crossword");
   }
 
   return (
@@ -66,16 +76,16 @@ export default function YearInReview() {
       <Panel bordered>
         {!user && <SignedOutScreen />}
         {reviewScreen === "start" && user && <StartScreen loading={loading} onStart={handleStart} />}
-        {reviewScreen === "intro" && data && (
-          <IntroScreen
+        {reviewScreen === "crossword" && data && (
+          <CrosswordScreen
             data={data}
             onNext={() => {
-              setReviewScreen("crossword");
+              setReviewScreen("breakdown");
             }}
           />
         )}
-        {reviewScreen === "crossword" && data && (
-          <CrosswordScreen
+        {reviewScreen === "breakdown" && data && (
+          <BreakdownScreen
             data={data}
             onNext={() => {
               setReviewScreen("global");
