@@ -44,4 +44,13 @@
     min-width: 2.5ch;
     box-sizing: border-box;
   }
+
+  .calendar-most-active-text {
+    color: #d0d1d2;
+    font-size: 0.9em;
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    text-align: center;
+  }
 }

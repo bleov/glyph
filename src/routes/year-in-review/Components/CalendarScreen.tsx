@@ -82,6 +82,13 @@ function MiniCalendar({ month, year, activeDates }: { month: number; year: numbe
 
 export default function CalendarScreen({ data, onNext }: { data: YearInReviewResponse; onNext: () => void }) {
   const months = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+  const activeDaysByMonth = data.userActiveDays.reduce((counts, date) => {
+    counts[Number(date.slice(5, 7)) - 1] += 1;
+    return counts;
+  }, Array(12).fill(0));
+  const mostActiveMonthIndex = activeDaysByMonth.indexOf(Math.max(...activeDaysByMonth));
+  const mostActiveMonth = activeDaysByMonth[mostActiveMonthIndex] > 0 ? months[mostActiveMonthIndex] : null;
+  const mostActiveMonthName = mostActiveMonth ? format(new Date(2026, mostActiveMonth - 1, 1), "MMMM") : null;
 
   return (
     <VStack spacing={16} align={"center"}>
@@ -108,18 +115,56 @@ export default function CalendarScreen({ data, onNext }: { data: YearInReviewRes
       <Grid fluid>
         <Row gutter={16} style={{ justifyContent: "center" }}>
           {months.map((month) => (
-            <Col width={"fit-content"}>
+            <Col key={month} width={"fit-content"} style={{ position: "relative" }}>
               <MiniCalendar year={2026} month={month} activeDates={data.userActiveDays} />
+              {month === mostActiveMonth && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 1, delay: ANIMATION_DURATION + 1.5 }}
+                  style={{
+                    position: "absolute",
+                    inset: -3,
+                    border: "1px solid rgba(120, 124, 126, 0.35)",
+                    borderRadius: "var(--rs-radius-sm)",
+                    pointerEvents: "none"
+                  }}
+                >
+                  <Text className="calendar-most-active-text">MOST ACTIVE</Text>
+                </motion.div>
+              )}
             </Col>
           ))}
         </Row>
       </Grid>
 
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1, delay: ANIMATION_DURATION + 1 }}>
-        <Text size={"md"}>
-          Your longest streak was <strong>{data.userLongestActivityStreak}</strong> day{data.userLongestActivityStreak === 1 ? "" : "s"}
-        </Text>
-      </motion.div>
+      <VStack spacing={4} align={"center"}>
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 1, delay: mostActiveMonthName ? ANIMATION_DURATION + 0.5 : 0 }}
+        >
+          <Text size={"md"}>
+            Your longest streak was <strong>{data.userLongestActivityStreak}</strong> day{data.userLongestActivityStreak === 1 ? "" : "s"}
+          </Text>
+        </motion.div>
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 1, delay: mostActiveMonthName ? ANIMATION_DURATION + 1.5 : 0 }}
+        >
+          <Text size={"md"}>
+            {mostActiveMonthName ? (
+              <>
+                You were most active in <strong>{mostActiveMonthName}</strong>
+              </>
+            ) : (
+              "That's too bad :("
+            )}
+          </Text>
+        </motion.div>
+      </VStack>
+
       <Button appearance="primary" size="lg" endIcon={<ArrowRightIcon />} onClick={onNext}>
         Next
       </Button>
