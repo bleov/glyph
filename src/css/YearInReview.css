@@ -10,13 +10,11 @@
 #root:has(.year-in-review) {
   margin-inline: 0;
   width: 100%;
-}
 
-.rs-content.year-in-review {
   &::before {
     z-index: -1;
     content: "";
-    position: absolute;
+    position: fixed;
     width: 100%;
     height: 100%;
     left: 0;
@@ -25,10 +23,12 @@
     background-image: url("/images/topography.svg");
     /*animation: bg-pan 60s infinite linear alternate-reverse;*/
   }
+}
 
+.rs-content.year-in-review {
   .rs-panel {
     background-color: white;
-    width: clamp(300px, 80vw, 600px);
+    width: clamp(300px, 80vw, 700px);
     margin-inline: auto;
   }
 

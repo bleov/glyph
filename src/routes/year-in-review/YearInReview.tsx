@@ -10,8 +10,9 @@ import { GlobalState } from "@/lib/GlobalState";
 import { Link } from "react-router";
 import CurvedLoop from "@/Components/React-Bits/CurvedLoop";
 import BreakdownScreen from "./Components/BreakdownScreen";
+import CalendarScreen from "./Components/CalendarScreen";
 
-type ReviewScreen = "start" | "crossword" | "breakdown" | "global";
+type ReviewScreen = "start" | "crossword" | "breakdown" | "calendar" | "global";
 
 function StartScreen({ loading, onStart }: { loading: boolean; onStart: () => void }) {
   return (
@@ -86,6 +87,14 @@ export default function YearInReview() {
         )}
         {reviewScreen === "breakdown" && data && (
           <BreakdownScreen
+            data={data}
+            onNext={() => {
+              setReviewScreen("calendar");
+            }}
+          />
+        )}
+        {reviewScreen === "calendar" && data && (
+          <CalendarScreen
             data={data}
             onNext={() => {
               setReviewScreen("global");

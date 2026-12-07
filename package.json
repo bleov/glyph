@@ -17,6 +17,7 @@
     "@types/canvas-confetti": "^1.9.0",
     "canvas-confetti": "^1.9.4",
     "copy-to-clipboard": "^4.0.2",
+    "date-fns": "^4.1.0",
     "esm-seedrandom": "^3.0.5-esm.2",
     "fuse.js": "^7.5.0",
     "localforage": "^1.10.0",
