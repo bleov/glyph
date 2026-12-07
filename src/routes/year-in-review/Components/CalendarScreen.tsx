@@ -38,10 +38,11 @@ function getMonthDates(year: number, month: number): (Date | null)[][] {
   return output;
 }
 
-const TIME_PER_DAY = 0.08;
+const ANIMATION_DURATION = 4;
 
 function MiniCalendar({ month, year, activeDates }: { month: number; year: number; activeDates?: string[] }) {
   const dates = getMonthDates(year, month);
+  const timePerActiveDate = ANIMATION_DURATION / Math.max(activeDates?.length ?? 0, 1);
 
   return (
     <Grid width={"fit-content"} margin={0}>
@@ -61,8 +62,11 @@ function MiniCalendar({ month, year, activeDates }: { month: number; year: numbe
             return (
               <motion.div
                 initial={{ opacity: isActive ? 0.35 : 0.4, scale: 0.75 }}
-                animate={{ opacity: isActive ? 1 : 0.4, scale: isActive ? 1.15 : 0.75 }}
-                transition={{ duration: 0.2, delay: !dateStr || !activeDateIndex ? 0 : TIME_PER_DAY * activeDateIndex }}
+                animate={{ opacity: isActive ? 1 : 0.4, scale: isActive ? 1.3 : 0.75 }}
+                transition={{
+                  duration: timePerActiveDate,
+                  delay: isActive && activeDateIndex !== null ? timePerActiveDate * activeDateIndex : 0
+                }}
               >
                 <Col key={dayI} visibility={!day ? "hidden" : "visible"}>
                   <DotIcon fontSize={20} />
@@ -91,18 +95,18 @@ export default function CalendarScreen({ data, onNext }: { data: YearInReviewRes
           format="standard"
           separator=","
           direction="up"
-          duration={TIME_PER_DAY * (data.userActiveDays.length - 1)}
+          duration={ANIMATION_DURATION}
           delay={0}
           trigger="view"
           replayOnHover={false}
           className="count-up-text"
           style={{ fontSize: "1.5em", fontWeight: 700 }}
         />{" "}
-        days this year
+        day{data.userActiveDays.length === 1 ? "" : "s"} this year
       </Text>
 
       <Grid fluid>
-        <Row gutter={8} style={{ justifyContent: "center" }}>
+        <Row gutter={16} style={{ justifyContent: "center" }}>
           {months.map((month) => (
             <Col width={"fit-content"}>
               <MiniCalendar year={2026} month={month} activeDates={data.userActiveDays} />
@@ -111,11 +115,7 @@ export default function CalendarScreen({ data, onNext }: { data: YearInReviewRes
         </Row>
       </Grid>
 
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 1, delay: TIME_PER_DAY * data.userActiveDays.length + 1 }}
-      >
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1, delay: ANIMATION_DURATION + 1 }}>
         <Text size={"md"}>
           Your longest streak was <strong>{data.userLongestActivityStreak}</strong> day{data.userLongestActivityStreak === 1 ? "" : "s"}
         </Text>
