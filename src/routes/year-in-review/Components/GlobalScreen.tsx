@@ -14,7 +14,7 @@ export default function GlobalScreen({ data, onNext }: { data: YearInReviewRespo
       <CountUp
         from={0}
         to={Math.floor(minutes)}
-        mode="count"
+        mode="roll"
         easing="easeOut"
         format="standard"
         separator=","

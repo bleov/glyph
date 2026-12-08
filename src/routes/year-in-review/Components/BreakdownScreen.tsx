@@ -43,10 +43,10 @@ export default function BreakdownScreen({ data, onNext }: { data: YearInReviewRe
             <motion.div
               className="bar"
               initial={{ width: 0 }}
-              transition={{ duration: 1, ease: "easeOut", delay: 0.1 * Object.keys(sortedDistribution).findIndex((x) => x == game) }}
               animate={{
-                width: (count / Math.max(...Object.values(sortedDistribution))) * 100 + "%"
+                width: Math.min((count / Math.max(...Object.values(sortedDistribution))) * 100, 73) + "%"
               }}
+              transition={{ duration: 2, ease: "backOut", delay: 0.1 * Object.keys(sortedDistribution).findIndex((x) => x == game) }}
             >
               {count}
             </motion.div>
