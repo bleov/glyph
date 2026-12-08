@@ -27,25 +27,29 @@ export default function GlobalScreen({ data, onNext }: { data: YearInReviewRespo
         className="count-up-text"
         style={{ fontSize: "4rem", fontWeight: 700, lineHeight: "4rem" }}
       />
-      <Text size={"md"}>Minutes solving crosswords</Text>
-      <Text size={"md"}>
-        That's {hours - Math.floor(hours) > 0.25 ? "over" : "about"}{" "}
-        <strong>
-          <CountUp from={0} to={Math.floor(hours)} duration={2.5} easing="easeOut" className="count-up-text" /> hour
-          {Math.floor(hours) === 1 ? "" : "s"}
-        </strong>{" "}
-        or
-        <strong>
-          {" "}
-          <CountUp from={0} to={Math.floor(days)} duration={2.5} easing="easeOut" className="count-up-text" /> day
-          {Math.floor(days) === 1 ? "" : "s"}
-        </strong>
-        , and you make up <strong>{Math.floor((data.userTotalCrosswordTime / data.globalTotalCrosswordTime) * 100)}%</strong> of that total
-      </Text>
-      <Text size={"md"}>
-        The most popular game was <strong>{data.globalMostPopularGame.name}</strong> with{" "}
-        <strong>{data.globalMostPopularGame.completions.toLocaleString()}</strong> total solves
-      </Text>
+      <VStack spacing={8} align={"center"}>
+        <Text size={"md"}>Minutes solving crosswords</Text>
+        <Text size={"md"}>
+          That's {hours - Math.floor(hours) > 0.25 ? "over" : "about"}{" "}
+          <strong>
+            <CountUp from={0} to={Math.floor(hours)} duration={2.5} easing="easeOut" className="count-up-text" /> hour
+            {Math.floor(hours) === 1 ? "" : "s"}
+          </strong>{" "}
+          or
+          <strong>
+            {" "}
+            <CountUp from={0} to={Math.floor(days)} duration={2.5} easing="easeOut" className="count-up-text" /> day
+            {Math.floor(days) === 1 ? "" : "s"}
+          </strong>
+          , and you make up <strong>{Math.floor((data.userTotalCrosswordTime / data.globalTotalCrosswordTime) * 100)}%</strong> of that
+          total
+        </Text>
+        <Text size={"md"}>
+          The most popular game was <strong>{data.globalMostPopularGame.name}</strong> with{" "}
+          <strong>{data.globalMostPopularGame.completions.toLocaleString()}</strong> total solves
+        </Text>
+      </VStack>
+
       <Button appearance="primary" size="lg" endIcon={<ArrowRightIcon />} onClick={onNext}>
         Next
       </Button>
