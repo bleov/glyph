@@ -101,7 +101,7 @@ export default function YearInReview() {
             }}
           />
         )}
-        {reviewScreen === "global" && data && <GlobalScreen />}
+        {reviewScreen === "global" && data && <GlobalScreen data={data} onNext={() => {}} />}
       </Panel>
     </Content>
   );

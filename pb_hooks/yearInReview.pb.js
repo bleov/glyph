@@ -12,14 +12,37 @@ routerAdd("GET", "/api/year-in-review", (e) => {
   const inRange = `AND ${inRangeOnly}`;
 
   // global stats
-  const globalCompleteMinis = $app.countRecords("leaderboard", $dbx.exp("type=\"mini\" " + inRange, { from, to }));
-  const globalCompleteMidis = $app.countRecords("leaderboard", $dbx.exp("type=\"midi\" " + inRange, { from, to }));
-  const globalCompleteDailies = $app.countRecords("leaderboard", $dbx.exp("type=\"daily\" " + inRange, { from, to }));
-  const globalCompleteConnections = $app.countRecords("connections_leaderboard", $dbx.exp(inRangeOnly, { from, to }));
-  const globalCompleteWordles = $app.countRecords("wordle_leaderboard", $dbx.exp(inRangeOnly, { from, to }));
-  const globalCompleteBrackets = $app.countRecords("brackets_leaderboard", $dbx.exp(inRangeOnly, { from, to }));
-  const globalCompleteCryptics = $app.countRecords("cryptic_leaderboard", $dbx.exp(inRangeOnly, { from, to }));
-  const globalCompleteStrands = $app.countRecords("strands_leaderboard", $dbx.exp(inRangeOnly, { from, to }));
+  const globalMostPopularGame = new DynamicModel({
+    name: "",
+    completions: 0
+  });
+  $app.db().newQuery(`
+    SELECT name, completions FROM (
+      SELECT
+        CASE type
+          WHEN 'mini' THEN 'The Mini'
+          WHEN 'midi' THEN 'The Midi'
+          WHEN 'daily' THEN 'The Daily'
+        END name,
+        COUNT(*) completions,
+        CASE type
+          WHEN 'mini' THEN 0
+          WHEN 'midi' THEN 1
+          WHEN 'daily' THEN 2
+        END priority
+      FROM leaderboard
+      WHERE type IN ('mini', 'midi', 'daily') AND ${inRangeOnly}
+      GROUP BY type
+      UNION ALL SELECT 'Connections', COUNT(*), 3 FROM connections_leaderboard WHERE ${inRangeOnly}
+      UNION ALL SELECT 'Wordle', COUNT(*), 4 FROM wordle_leaderboard WHERE ${inRangeOnly}
+      UNION ALL SELECT 'Strands', COUNT(*), 5 FROM strands_leaderboard WHERE ${inRangeOnly}
+      UNION ALL SELECT 'Minute Cryptic', COUNT(*), 6 FROM cryptic_leaderboard WHERE ${inRangeOnly}
+      UNION ALL SELECT 'Bracket City', COUNT(*), 7 FROM brackets_leaderboard WHERE ${inRangeOnly}
+    )
+    ORDER BY completions DESC, priority ASC
+    LIMIT 1
+  `).bind({ from, to }).one(globalMostPopularGame);
+
   const globalTotalCrosswordTime = new DynamicModel({
     total: 0
   })
@@ -79,7 +102,6 @@ routerAdd("GET", "/api/year-in-review", (e) => {
     previousActiveDay = activeDay;
   }
 
-  const userIncompleteCrosswords = $app.countRecords("puzzle_state", $dbx.exp("user={:userId} AND complete=false " + inRange, { from, to, userId: user.id }));
   const userCompleteCrosswords = $app.countRecords("puzzle_state", $dbx.exp("user={:userId} AND complete=true " + inRange, { from, to, userId: user.id }));
   const userTotalCrosswordTime = new DynamicModel({
     total: 0
@@ -105,26 +127,8 @@ routerAdd("GET", "/api/year-in-review", (e) => {
     FROM user_completions
   `).bind({ from, to, userId: user.id }).one(userCrosswordCompletionPercentile);
 
-  let userFirstCrossword = new DynamicModel({
-    puzzle_id: "",
-    time: 0,
-    created: ""
-  });
-  try {
-    $app.db().newQuery("SELECT created, puzzle_id, time FROM leaderboard WHERE user={:userId} " + inRange + " ORDER BY created LIMIT 1").bind({ from, to, userId: user.id }).one(userFirstCrossword);
-  } catch {
-    userFirstCrossword = null;
-  }
-
   const response = {
-    globalCompleteMinis,
-    globalCompleteMidis,
-    globalCompleteDailies,
-    globalCompleteConnections,
-    globalCompleteWordles,
-    globalCompleteBrackets,
-    globalCompleteCryptics,
-    globalCompleteStrands,
+    globalMostPopularGame,
     globalTotalCrosswordTime: globalTotalCrosswordTime.total,
     userCompleteMinis,
     userCompleteMidis,
@@ -136,11 +140,9 @@ routerAdd("GET", "/api/year-in-review", (e) => {
     userCompleteStrands,
     userActiveDays,
     userLongestActivityStreak,
-    userIncompleteCrosswords,
     userCompleteCrosswords,
     userTotalCrosswordTime: userTotalCrosswordTime.total,
     userCrosswordCompletionPercentile: userCrosswordCompletionPercentile.percentile,
-    userFirstCrossword
   };
 
   return e.json(200, response);
