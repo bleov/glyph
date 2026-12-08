@@ -7,6 +7,11 @@
   }
 }
 
+#root:has(.year-in-review) {
+  margin-inline: 0;
+  width: 100%;
+}
+
 .rs-content.year-in-review {
   isolation: isolate;
 
@@ -25,7 +30,7 @@
 
   .rs-panel {
     background-color: white;
-    width: clamp(300px, 80vw, 700px);
+    width: clamp(300px, 95vw, 700px);
     margin-inline: auto;
   }
 
