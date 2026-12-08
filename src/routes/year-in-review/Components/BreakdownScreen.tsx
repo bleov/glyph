@@ -10,6 +10,7 @@ export default function BreakdownScreen({ data, onNext }: { data: YearInReviewRe
     "The Daily": data.userCompleteDailies,
     Connections: data.userCompleteConnections,
     Wordle: data.userCompleteWordles,
+    Strands: data.userCompleteStrands,
     "Minute Cryptic": data.userCompleteCryptics,
     "Bracket City": data.userCompleteBrackets
   };
