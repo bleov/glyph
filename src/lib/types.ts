@@ -235,6 +235,11 @@ export interface KrillionGame {
 }
 
 export interface YearInReviewResponse {
+  userSolveTimes: {
+    before10AM: number;
+    midday: number;
+    after6PM: number;
+  };
   userCompleteMidis: number;
   userCompleteConnections: number;
   userCompleteCryptics: number;
@@ -247,10 +252,14 @@ export interface YearInReviewResponse {
   };
   userCompleteDailies: number;
   userCompleteCrosswords: number;
+  userFastestCrosswordTime: number;
+  userCustomPuzzlesCreated: number;
   userCompleteMinis: number;
+  userTriedAllGames: boolean;
   userCompleteWordles: number;
   userCompleteBrackets: number;
   userCompleteStrands: number;
   userCrosswordCompletionPercentile: number;
   globalTotalCrosswordTime: number;
+  userArchivePuzzlesSolved: number;
 }

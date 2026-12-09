@@ -51,6 +51,34 @@ routerAdd("GET", "/api/year-in-review", (e) => {
   $app.db().newQuery("SELECT SUM(time) total FROM `puzzle_state` WHERE " + inRangeOnly).bind({from, to}).one(globalTotalCrosswordTime);
 
   // user stats
+  const userSolveTimes = new DynamicModel({
+    before10AM: 0,
+    midday: 0,
+    after6PM: 0
+  });
+  $app.db().newQuery(`
+    WITH leaderboard_creations AS (
+      SELECT created FROM leaderboard WHERE user={:userId} AND ${inRangeOnly}
+      UNION ALL SELECT created FROM connections_leaderboard WHERE user={:userId} AND ${inRangeOnly}
+      UNION ALL SELECT created FROM wordle_leaderboard WHERE user={:userId} AND ${inRangeOnly}
+      UNION ALL SELECT created FROM strands_leaderboard WHERE user={:userId} AND ${inRangeOnly}
+      UNION ALL SELECT created FROM cryptic_leaderboard WHERE user={:userId} AND ${inRangeOnly}
+      UNION ALL SELECT created FROM brackets_leaderboard WHERE user={:userId} AND ${inRangeOnly}
+    ),
+    eastern_hours AS (
+      SELECT CAST(strftime('%H', created, CASE
+        WHEN created >= {:dstStarts} AND created < {:dstEnds} THEN '-4 hours'
+        ELSE '-5 hours'
+      END) AS INTEGER) AS hour
+      FROM leaderboard_creations
+    )
+    SELECT
+      COALESCE(SUM(CASE WHEN hour < 10 THEN 1 ELSE 0 END), 0) AS before10AM,
+      COALESCE(SUM(CASE WHEN hour >= 10 AND hour < 18 THEN 1 ELSE 0 END), 0) AS midday,
+      COALESCE(SUM(CASE WHEN hour >= 18 THEN 1 ELSE 0 END), 0) AS after6PM
+    FROM eastern_hours
+  `).bind({ userId: user.id, from, to, dstStarts, dstEnds }).one(userSolveTimes);
+
   const userCompleteMinis = $app.countRecords("leaderboard", $dbx.exp("type=\"mini\" AND user={:userId} " + inRange, { from, to, userId: user.id }));
   const userCompleteMidis = $app.countRecords("leaderboard", $dbx.exp("type=\"midi\" AND user={:userId} " + inRange, { from, to, userId: user.id }));
   const userCompleteDailies = $app.countRecords("leaderboard", $dbx.exp("type=\"daily\" AND user={:userId} " + inRange, { from, to, userId: user.id }));
@@ -59,6 +87,22 @@ routerAdd("GET", "/api/year-in-review", (e) => {
   const userCompleteBrackets = $app.countRecords("brackets_leaderboard", $dbx.exp("user={:userId}", { from, to, userId: user.id }));
   const userCompleteCryptics = $app.countRecords("cryptic_leaderboard", $dbx.exp("user={:userId}", { from, to, userId: user.id }));
   const userCompleteStrands = $app.countRecords("strands_leaderboard", $dbx.exp("user={:userId}", { from, to, userId: user.id }));
+
+  const userTriedAllGames = new DynamicModel({
+    value: false
+  });
+  $app.db().newQuery(`
+    SELECT
+      EXISTS(SELECT 1 FROM puzzle_state state JOIN archive ON archive.mini_id=state.puzzle_id WHERE state.user={:userId})
+      AND EXISTS(SELECT 1 FROM puzzle_state state JOIN archive ON archive.midi_id=state.puzzle_id WHERE state.user={:userId})
+      AND EXISTS(SELECT 1 FROM puzzle_state state JOIN archive ON archive.daily_id=state.puzzle_id WHERE state.user={:userId})
+      AND EXISTS(SELECT 1 FROM connections_state WHERE user={:userId})
+      AND EXISTS(SELECT 1 FROM wordle_state WHERE user={:userId})
+      AND EXISTS(SELECT 1 FROM strands_state WHERE user={:userId})
+      AND EXISTS(SELECT 1 FROM cryptic_state WHERE user={:userId})
+      AND EXISTS(SELECT 1 FROM brackets_state WHERE user={:userId})
+      AS value
+  `).bind({ userId: user.id }).one(userTriedAllGames);
 
   const userArchivePuzzlesSolved = new DynamicModel({
     total: 0
@@ -146,6 +190,18 @@ routerAdd("GET", "/api/year-in-review", (e) => {
   }
 
   const userCompleteCrosswords = $app.countRecords("puzzle_state", $dbx.exp("user={:userId} AND complete=true " + inRange, { from, to, userId: user.id }));
+  const userFastestCrosswordTime = new DynamicModel({
+    time: -1
+  });
+  $app.db().newQuery(`
+    SELECT COALESCE(MIN(time), -1) time
+    FROM puzzle_state
+    WHERE user={:userId} AND complete=true AND ${inRangeOnly}
+  `).bind({ from, to, userId: user.id }).one(userFastestCrosswordTime);
+  const userCustomPuzzlesCreated = $app.countRecords(
+    "custom_puzzles",
+    $dbx.exp("author={:userId} AND " + inRangeOnly, { from, to, userId: user.id })
+  );
   const userTotalCrosswordTime = new DynamicModel({
     total: 0
   })
@@ -173,6 +229,7 @@ routerAdd("GET", "/api/year-in-review", (e) => {
   const response = {
     globalMostPopularGame,
     globalTotalCrosswordTime: globalTotalCrosswordTime.total,
+    userSolveTimes,
     userCompleteMinis,
     userCompleteMidis,
     userCompleteDailies,
@@ -181,10 +238,13 @@ routerAdd("GET", "/api/year-in-review", (e) => {
     userCompleteBrackets,
     userCompleteCryptics,
     userCompleteStrands,
+    userTriedAllGames: userTriedAllGames.value,
     userArchivePuzzlesSolved: userArchivePuzzlesSolved.total,
     userActiveDays,
     userLongestActivityStreak,
     userCompleteCrosswords,
+    userFastestCrosswordTime: userFastestCrosswordTime.time,
+    userCustomPuzzlesCreated,
     userTotalCrosswordTime: userTotalCrosswordTime.total,
     userCrosswordCompletionPercentile: userCrosswordCompletionPercentile.percentile,
   };

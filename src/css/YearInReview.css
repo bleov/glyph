@@ -32,6 +32,11 @@
     background-color: white;
     width: clamp(300px, 95vw, 700px);
     margin-inline: auto;
+
+    &:has(.archetype-screen) {
+      overflow: visible;
+      width: clamp(300px, 95vw, 1100px);
+    }
   }
 
   .rs-btn {

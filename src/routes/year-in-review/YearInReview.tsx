@@ -1,8 +1,8 @@
-import { Button, Center, Content, Heading, Panel, Text, VStack } from "rsuite";
+import { Button, Center, Content, Heading, HStack, Panel, Text, useDialog, VStack } from "rsuite";
 import "@/css/YearInReview.css";
 import { useContext, useState } from "react";
 import GlobalScreen from "./Components/GlobalScreen";
-import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
+import { ArrowLeftIcon, ArrowRightIcon, MonitorIcon } from "lucide-react";
 import { pb } from "@/main";
 import type { YearInReviewResponse } from "@/lib/types";
 import CrosswordScreen from "./Components/TimeScreen";
@@ -11,8 +11,9 @@ import { Link } from "react-router";
 import CurvedLoop from "@/Components/React-Bits/CurvedLoop";
 import BreakdownScreen from "./Components/BreakdownScreen";
 import CalendarScreen from "./Components/CalendarScreen";
+import ArchetypeScreen from "./Components/ArchetypeScreen";
 
-type ReviewScreen = "start" | "crossword" | "breakdown" | "calendar" | "global";
+type ReviewScreen = "start" | "crossword" | "breakdown" | "calendar" | "global" | "archetype";
 
 function StartScreen({ loading, onStart }: { loading: boolean; onStart: () => void }) {
   return (
@@ -30,6 +31,7 @@ function StartScreen({ loading, onStart }: { loading: boolean; onStart: () => vo
         interactive={false}
         pauseOnHover={false}
       />
+
       <Center width="100%">
         <Button endIcon={<ArrowRightIcon />} appearance="primary" size="lg" onClick={() => onStart()} loading={loading}>
           Begin
@@ -56,8 +58,19 @@ export default function YearInReview() {
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<YearInReviewResponse | null>(null);
   const { user } = useContext(GlobalState);
+  const dialog = useDialog();
 
   async function handleStart() {
+    if (window.innerWidth < 500) {
+      if (
+        !(await dialog.confirm("Year in Review works best on a larger screen.", {
+          title: "Small Screen Warning",
+          okText: "Continue"
+        }))
+      ) {
+        return;
+      }
+    }
     setLoading(true);
     try {
       const loadedData = await pb.send("/api/year-in-review", { method: "GET" });
@@ -101,7 +114,15 @@ export default function YearInReview() {
             }}
           />
         )}
-        {reviewScreen === "global" && data && <GlobalScreen data={data} onNext={() => {}} />}
+        {reviewScreen === "global" && data && (
+          <GlobalScreen
+            data={data}
+            onNext={() => {
+              setReviewScreen("archetype");
+            }}
+          />
+        )}
+        {reviewScreen === "archetype" && data && <ArchetypeScreen data={data} onNext={() => {}} />}
       </Panel>
     </Content>
   );

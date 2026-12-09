@@ -8,6 +8,7 @@ import {
   endOfMonth,
   endOfWeek,
   format,
+  getDaysInYear,
   getWeek,
   isSameMonth,
   startOfMonth,
@@ -145,13 +146,22 @@ export default function CalendarScreen({ data, onNext }: { data: YearInReviewRes
           transition={{ duration: 1, delay: mostActiveMonthName ? ANIMATION_DURATION + 0.5 : 0 }}
         >
           <Text size={"md"}>
-            Your longest streak was <strong>{data.userLongestActivityStreak}</strong> day{data.userLongestActivityStreak === 1 ? "" : "s"}
+            That's <strong>{Math.floor((data.userActiveDays.length / getDaysInYear("2026")) * 100)}</strong>% of the year
           </Text>
         </motion.div>
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 1, delay: mostActiveMonthName ? ANIMATION_DURATION + 1.5 : 0 }}
+        >
+          <Text size={"md"}>
+            Your longest streak was <strong>{data.userLongestActivityStreak}</strong> day{data.userLongestActivityStreak === 1 ? "" : "s"}
+          </Text>
+        </motion.div>
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 1, delay: mostActiveMonthName ? ANIMATION_DURATION + 2.5 : 0 }}
         >
           <Text size={"md"}>
             {mostActiveMonthName ? (
