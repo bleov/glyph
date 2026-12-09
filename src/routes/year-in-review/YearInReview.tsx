@@ -1,4 +1,4 @@
-import { Button, Center, Content, Heading, HStack, Panel, Text, useDialog, VStack } from "rsuite";
+import { Button, ButtonToolbar, Center, Content, Heading, HStack, IconButton, Panel, Text, useDialog, VStack } from "rsuite";
 import "@/css/YearInReview.css";
 import { useContext, useState } from "react";
 import GlobalScreen from "./Components/GlobalScreen";
@@ -7,13 +7,14 @@ import { pb } from "@/main";
 import type { YearInReviewResponse } from "@/lib/types";
 import CrosswordScreen from "./Components/TimeScreen";
 import { GlobalState } from "@/lib/GlobalState";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import CurvedLoop from "@/Components/React-Bits/CurvedLoop";
 import BreakdownScreen from "./Components/BreakdownScreen";
 import CalendarScreen from "./Components/CalendarScreen";
 import ArchetypeScreen from "./Components/ArchetypeScreen";
+import FinishScreen from "./Components/FinishScreen";
 
-type ReviewScreen = "start" | "crossword" | "breakdown" | "calendar" | "global" | "archetype";
+type ReviewScreen = "start" | "crossword" | "breakdown" | "calendar" | "global" | "archetype" | "finish";
 
 function StartScreen({ loading, onStart }: { loading: boolean; onStart: () => void }) {
   return (
@@ -59,6 +60,7 @@ export default function YearInReview() {
   const [data, setData] = useState<YearInReviewResponse | null>(null);
   const { user } = useContext(GlobalState);
   const dialog = useDialog();
+  const navigate = useNavigate();
 
   async function handleStart() {
     if (window.innerWidth < 500) {
@@ -85,44 +87,42 @@ export default function YearInReview() {
     setReviewScreen("crossword");
   }
 
+  const sequence: ReviewScreen[] = ["start", "crossword", "breakdown", "calendar", "global", "archetype", "finish"];
+  function handleNext() {
+    const currentIndex = sequence.indexOf(reviewScreen);
+    if (currentIndex === -1 || currentIndex === sequence.length - 1) {
+      navigate("/");
+    }
+    setReviewScreen(sequence[currentIndex + 1]);
+  }
+
+  function handlePrev() {
+    const currentIndex = sequence.indexOf(reviewScreen);
+    if (currentIndex <= 0) {
+      return;
+    }
+    setReviewScreen(sequence[currentIndex - 1]);
+  }
+
   return (
     <Content className="year-in-review">
       <Panel bordered>
         {!user && <SignedOutScreen />}
         {reviewScreen === "start" && user && <StartScreen loading={loading} onStart={handleStart} />}
-        {reviewScreen === "crossword" && data && (
-          <CrosswordScreen
-            data={data}
-            onNext={() => {
-              setReviewScreen("breakdown");
-            }}
-          />
+        {reviewScreen === "crossword" && data && <CrosswordScreen data={data} />}
+        {reviewScreen === "breakdown" && data && <BreakdownScreen data={data} />}
+        {reviewScreen === "calendar" && data && <CalendarScreen data={data} />}
+        {reviewScreen === "global" && data && <GlobalScreen data={data} />}
+        {reviewScreen === "archetype" && data && <ArchetypeScreen data={data} />}
+        {reviewScreen === "finish" && data && <FinishScreen data={data} />}
+        {reviewScreen !== "start" && (
+          <ButtonToolbar width={"100%"} justify={"center"} marginTop={16}>
+            <IconButton appearance="default" size="lg" icon={<ArrowLeftIcon />} onClick={handlePrev} />
+            <Button appearance="primary" size="lg" endIcon={<ArrowRightIcon />} onClick={handleNext}>
+              Next
+            </Button>
+          </ButtonToolbar>
         )}
-        {reviewScreen === "breakdown" && data && (
-          <BreakdownScreen
-            data={data}
-            onNext={() => {
-              setReviewScreen("calendar");
-            }}
-          />
-        )}
-        {reviewScreen === "calendar" && data && (
-          <CalendarScreen
-            data={data}
-            onNext={() => {
-              setReviewScreen("global");
-            }}
-          />
-        )}
-        {reviewScreen === "global" && data && (
-          <GlobalScreen
-            data={data}
-            onNext={() => {
-              setReviewScreen("archetype");
-            }}
-          />
-        )}
-        {reviewScreen === "archetype" && data && <ArchetypeScreen data={data} onNext={() => {}} />}
       </Panel>
     </Content>
   );

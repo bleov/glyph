@@ -1,7 +1,7 @@
 import type { YearInReviewResponse } from "@/lib/types";
-import { Box, Button, Col, Grid, Heading, HStack, Row, Text, VStack } from "rsuite";
+import { Col, Grid, Row, Text, VStack } from "rsuite";
 import { motion } from "motion/react";
-import { ArrowRightIcon, DotIcon } from "lucide-react";
+import { DotIcon } from "lucide-react";
 import {
   eachDayOfInterval,
   eachWeekOfInterval,
@@ -9,7 +9,6 @@ import {
   endOfWeek,
   format,
   getDaysInYear,
-  getWeek,
   isSameMonth,
   startOfMonth,
   startOfWeek
@@ -81,7 +80,7 @@ function MiniCalendar({ month, year, activeDates }: { month: number; year: numbe
   );
 }
 
-export default function CalendarScreen({ data, onNext }: { data: YearInReviewResponse; onNext: () => void }) {
+export default function CalendarScreen({ data }: { data: YearInReviewResponse }) {
   const months = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
   const activeDaysByMonth = data.userActiveDays.reduce((counts, date) => {
     counts[Number(date.slice(5, 7)) - 1] += 1;
@@ -174,10 +173,6 @@ export default function CalendarScreen({ data, onNext }: { data: YearInReviewRes
           </Text>
         </motion.div>
       </VStack>
-
-      <Button appearance="primary" size="lg" endIcon={<ArrowRightIcon />} onClick={onNext}>
-        Next
-      </Button>
     </VStack>
   );
 }

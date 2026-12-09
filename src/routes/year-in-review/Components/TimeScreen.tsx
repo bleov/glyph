@@ -1,9 +1,8 @@
 import CountUp from "@/Components/React-Bits/CountUp";
 import type { YearInReviewResponse } from "@/lib/types";
-import { ArrowRightIcon } from "lucide-react";
-import { Button, Text, VStack } from "rsuite";
+import { Text, VStack } from "rsuite";
 
-export default function TimeScreen({ data, onNext }: { data: YearInReviewResponse; onNext: () => void }) {
+export default function TimeScreen({ data }: { data: YearInReviewResponse }) {
   const minutes = data.userTotalCrosswordTime / 60;
   const hours = minutes / 60;
 
@@ -37,9 +36,6 @@ export default function TimeScreen({ data, onNext }: { data: YearInReviewRespons
           </strong>
         </Text>
       </VStack>
-      <Button appearance="primary" size="lg" endIcon={<ArrowRightIcon />} onClick={onNext}>
-        Next
-      </Button>
     </VStack>
   );
 }

@@ -1,9 +1,8 @@
 import CountUp from "@/Components/React-Bits/CountUp";
 import type { YearInReviewResponse } from "@/lib/types";
-import { ArrowRightIcon } from "lucide-react";
-import { Button, Text, VStack } from "rsuite";
+import { Text, VStack } from "rsuite";
 
-export default function GlobalScreen({ data, onNext }: { data: YearInReviewResponse; onNext: () => void }) {
+export default function GlobalScreen({ data }: { data: YearInReviewResponse }) {
   const minutes = data.globalTotalCrosswordTime / 60;
   const hours = minutes / 60;
   const days = hours / 24;
@@ -49,10 +48,6 @@ export default function GlobalScreen({ data, onNext }: { data: YearInReviewRespo
           <strong>{data.globalMostPopularGame.completions.toLocaleString()}</strong> total solves
         </Text>
       </VStack>
-
-      <Button appearance="primary" size="lg" endIcon={<ArrowRightIcon />} onClick={onNext}>
-        Next
-      </Button>
     </VStack>
   );
 }

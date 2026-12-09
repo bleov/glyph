@@ -1,9 +1,8 @@
 import type { YearInReviewResponse } from "@/lib/types";
-import { Button, Heading, HStack, Text, VStack } from "rsuite";
+import { Heading, HStack, Text, VStack } from "rsuite";
 import { motion } from "motion/react";
-import { ArrowRightIcon } from "lucide-react";
 
-export default function BreakdownScreen({ data, onNext }: { data: YearInReviewResponse; onNext: () => void }) {
+export default function BreakdownScreen({ data }: { data: YearInReviewResponse }) {
   const distribution: Record<string, number> = {
     "The Mini": data.userCompleteMinis,
     "The Midi": data.userCompleteMidis,
@@ -58,9 +57,6 @@ export default function BreakdownScreen({ data, onNext }: { data: YearInReviewRe
         {data.userCompleteCrosswords === 1 ? "" : "s"} this year, more than{" "}
         <strong>{Math.floor(data.userCrosswordCompletionPercentile)}%</strong> of other players.
       </Text>
-      <Button appearance="primary" size="lg" endIcon={<ArrowRightIcon />} onClick={onNext}>
-        Next
-      </Button>
     </VStack>
   );
 }

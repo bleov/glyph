@@ -1,8 +1,7 @@
 import FlipCard from "@/Components/React-Bits/FlipCard";
 import type { YearInReviewResponse } from "@/lib/types";
-import { ArrowRightIcon } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Button, HStack, Text, VStack } from "rsuite";
+import { HStack, Text, VStack } from "rsuite";
 import { motion } from "motion/react";
 
 function ArchetypeCard({ backImg, onReveal }: { backImg: string; onReveal?: () => void }) {
@@ -40,7 +39,7 @@ type TimeArchetype = "dove" | "nightingale" | "sparrow";
 type ExtraArchetype = "owl" | "beaver" | "cheetah" | "fox" | "dolphin";
 type Archetype = ActivityArchetype | TimeArchetype | ExtraArchetype;
 
-export default function ArchetypeScreen({ data, onNext }: { data: YearInReviewResponse; onNext: () => void }) {
+export default function ArchetypeScreen({ data }: { data: YearInReviewResponse }) {
   const [revealed, setRevealed] = useState(false);
 
   const archetypes: Archetype[] = useMemo(() => {
@@ -100,6 +99,7 @@ export default function ArchetypeScreen({ data, onNext }: { data: YearInReviewRe
 
   return (
     <VStack spacing={16} alignItems={"center"} className="archetype-screen">
+      <Text size={"xl"}>Your spirit animal{archetypes.length > 1 ? "s" : ""}</Text>
       <HStack spacing={32} wrap justify={"center"}>
         {archetypes.map((archetype) => (
           <ArchetypeCard
@@ -113,12 +113,9 @@ export default function ArchetypeScreen({ data, onNext }: { data: YearInReviewRe
       </HStack>
       <motion.div initial={{ opacity: 1 }} animate={{ opacity: revealed ? 0 : 1 }} transition={{ duration: 0.5 }}>
         <Text muted size={"md"}>
-          Click to reveal your archetypes
+          Click to reveal
         </Text>
       </motion.div>
-      <Button appearance="primary" size="lg" endIcon={<ArrowRightIcon />} onClick={onNext}>
-        Next
-      </Button>
     </VStack>
   );
 }
