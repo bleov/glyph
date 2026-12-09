@@ -10,6 +10,8 @@ routerAdd("GET", "/api/year-in-review", (e) => {
   const to = "2026-12-31T23:59:59Z";
   const inRangeOnly = `(created >= {:from}) AND (created <= {:to})`;
   const inRange = `AND ${inRangeOnly}`;
+  const dstStarts = "2026-03-08T07:00:00Z";
+  const dstEnds = "2026-11-01T06:00:00Z";
 
   // global stats
   const globalMostPopularGame = new DynamicModel({
@@ -58,6 +60,49 @@ routerAdd("GET", "/api/year-in-review", (e) => {
   const userCompleteCryptics = $app.countRecords("cryptic_leaderboard", $dbx.exp("user={:userId}", { from, to, userId: user.id }));
   const userCompleteStrands = $app.countRecords("strands_leaderboard", $dbx.exp("user={:userId}", { from, to, userId: user.id }));
 
+  const userArchivePuzzlesSolved = new DynamicModel({
+    total: 0
+  });
+  $app.db().newQuery(`
+    WITH archive_completions AS (
+      SELECT leaderboard.created, archive.publication_date AS puzzle_date
+      FROM leaderboard
+      LEFT JOIN archive ON
+        (leaderboard.type='mini' AND archive.mini_id=leaderboard.puzzle_id)
+        OR (leaderboard.type='midi' AND archive.midi_id=leaderboard.puzzle_id)
+        OR (leaderboard.type='daily' AND archive.daily_id=leaderboard.puzzle_id)
+      WHERE leaderboard.user={:userId} AND leaderboard.created >= {:from} AND leaderboard.created <= {:to}
+        AND archive.id IS NOT NULL
+      UNION ALL
+      SELECT created, puzzle_date FROM connections_leaderboard
+      WHERE user={:userId} AND created >= {:from} AND created <= {:to} AND puzzle_date IS NOT NULL
+      UNION ALL
+      SELECT created, puzzle_date FROM wordle_leaderboard
+      WHERE user={:userId} AND created >= {:from} AND created <= {:to} AND puzzle_date IS NOT NULL
+      UNION ALL
+      SELECT created, puzzle_date FROM strands_leaderboard
+      WHERE user={:userId} AND created >= {:from} AND created <= {:to} AND puzzle_date IS NOT NULL
+      UNION ALL
+      SELECT created, puzzle_date FROM cryptic_leaderboard
+      WHERE user={:userId} AND created >= {:from} AND created <= {:to} AND puzzle_date IS NOT NULL
+      UNION ALL
+      SELECT created, puzzle_date FROM brackets_leaderboard
+      WHERE user={:userId} AND created >= {:from} AND created <= {:to} AND puzzle_date IS NOT NULL
+    )
+    SELECT COUNT(*) total
+    FROM archive_completions
+    WHERE date(puzzle_date) != date(created, CASE
+      WHEN created >= {:dstStarts} AND created < {:dstEnds} THEN '-4 hours'
+      ELSE '-5 hours'
+    END)
+  `).bind({
+    userId: user.id,
+    from,
+    to,
+    dstStarts,
+    dstEnds
+  }).one(userArchivePuzzlesSolved);
+
   const userActivityRecords = arrayOf(new DynamicModel({
     created: ""
   }));
@@ -74,11 +119,9 @@ routerAdd("GET", "/api/year-in-review", (e) => {
     activityTo: "2027-01-02T00:00:00Z"
   }).all(userActivityRecords);
 
-  const dstStarts = new Date("2026-03-08T07:00:00Z");
-  const dstEnds = new Date("2026-11-01T06:00:00Z");
   const userActiveDays = [...new Set(userActivityRecords.map(({ created }) => {
     const timestamp = new Date(created);
-    const offset = timestamp >= dstStarts && timestamp < dstEnds ? -4 : -5;
+    const offset = timestamp >= new Date(dstStarts) && timestamp < new Date(dstEnds) ? -4 : -5;
     const easternDate = new Date(timestamp.getTime() + offset * 60 * 60 * 1000);
     if (easternDate.getUTCFullYear() !== 2026) {
       return null;
@@ -138,6 +181,7 @@ routerAdd("GET", "/api/year-in-review", (e) => {
     userCompleteBrackets,
     userCompleteCryptics,
     userCompleteStrands,
+    userArchivePuzzlesSolved: userArchivePuzzlesSolved.total,
     userActiveDays,
     userLongestActivityStreak,
     userCompleteCrosswords,
