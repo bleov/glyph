@@ -19,7 +19,6 @@ import {
   Whisper
 } from "rsuite";
 
-import AccountButtons from "@/Components/AccountButtons";
 import SignIn from "@/Components/SignIn";
 import { GlobalState } from "@/lib/GlobalState";
 import { formatDate } from "@/lib/formatting";
@@ -408,14 +407,11 @@ function App({ type }: { type: "mini" | "daily" | "midi" | "custom" }) {
               >
                 Back
               </Button>
-              {type !== "custom" &&
-                (user ? (
-                  <Button startIcon={<ChartNoAxesColumnIcon />} appearance="subtle" onClick={() => setModalState("stats")}>
-                    Stats
-                  </Button>
-                ) : (
-                  <AccountButtons modalState={modalState} setModalState={setModalState} appearance="subtle" />
-                ))}
+              {type !== "custom" && (
+                <Button startIcon={<ChartNoAxesColumnIcon />} appearance="subtle" onClick={() => setModalState("stats")}>
+                  Stats
+                </Button>
+              )}
             </ButtonGroup>
           </VStack>
         </Modal>
