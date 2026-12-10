@@ -15,6 +15,8 @@ export const Collections = {
 	AverageRatings: "average_ratings",
 	BracketsLeaderboard: "brackets_leaderboard",
 	BracketsState: "brackets_state",
+	CelebrationStats: "celebration_stats",
+	Celebrations: "celebrations",
 	ConnectionsLeaderboard: "connections_leaderboard",
 	ConnectionsState: "connections_state",
 	CrypticLeaderboard: "cryptic_leaderboard",
@@ -129,6 +131,7 @@ export type ArchiveRecord<Tbrackets = unknown, Tconnections = unknown, Tcryptic 
 	daily?: null | Tdaily
 	daily_id?: number
 	id: string
+	krillion?: FileNameString
 	media?: FileNameString[]
 	midi?: null | Tmidi
 	midi_id?: number
@@ -171,6 +174,18 @@ export type BracketsStateRecord<Tstate = unknown> = {
 	state?: null | Tstate
 	updated: IsoAutoDateString
 	user: RecordIdString
+}
+
+export type CelebrationStatsRecord<Tvalue = unknown> = {
+	id: string
+	value?: null | Tvalue
+}
+
+export type CelebrationsRecord = {
+	count: number
+	created: IsoAutoDateString
+	id: string
+	updated: IsoAutoDateString
 }
 
 export type ConnectionsLeaderboardRecord<Tguesses = unknown, Torder = unknown> = {
@@ -469,6 +484,8 @@ export type ArchiveResponse<Tbrackets = unknown, Tconnections = unknown, Tcrypti
 export type AverageRatingsResponse<Trating = unknown, Texpand = unknown> = Required<AverageRatingsRecord<Trating>> & BaseSystemFields<Texpand>
 export type BracketsLeaderboardResponse<Texpand = unknown> = Required<BracketsLeaderboardRecord> & BaseSystemFields<Texpand>
 export type BracketsStateResponse<Tstate = unknown, Texpand = unknown> = Required<BracketsStateRecord<Tstate>> & BaseSystemFields<Texpand>
+export type CelebrationStatsResponse<Tvalue = unknown, Texpand = unknown> = Required<CelebrationStatsRecord<Tvalue>> & BaseSystemFields<Texpand>
+export type CelebrationsResponse<Texpand = unknown> = Required<CelebrationsRecord> & BaseSystemFields<Texpand>
 export type ConnectionsLeaderboardResponse<Tguesses = unknown, Torder = unknown, Texpand = unknown> = Required<ConnectionsLeaderboardRecord<Tguesses, Torder>> & BaseSystemFields<Texpand>
 export type ConnectionsStateResponse<Tstate = unknown, Texpand = unknown> = Required<ConnectionsStateRecord<Tstate>> & BaseSystemFields<Texpand>
 export type CrypticLeaderboardResponse<Thint_order = unknown, Texpand = unknown> = Required<CrypticLeaderboardRecord<Thint_order>> & BaseSystemFields<Texpand>
@@ -504,6 +521,8 @@ export type CollectionRecords = {
 	average_ratings: AverageRatingsRecord
 	brackets_leaderboard: BracketsLeaderboardRecord
 	brackets_state: BracketsStateRecord
+	celebration_stats: CelebrationStatsRecord
+	celebrations: CelebrationsRecord
 	connections_leaderboard: ConnectionsLeaderboardRecord
 	connections_state: ConnectionsStateRecord
 	cryptic_leaderboard: CrypticLeaderboardRecord
@@ -538,6 +557,8 @@ export type CollectionResponses = {
 	average_ratings: AverageRatingsResponse
 	brackets_leaderboard: BracketsLeaderboardResponse
 	brackets_state: BracketsStateResponse
+	celebration_stats: CelebrationStatsResponse
+	celebrations: CelebrationsResponse
 	connections_leaderboard: ConnectionsLeaderboardResponse
 	connections_state: ConnectionsStateResponse
 	cryptic_leaderboard: CrypticLeaderboardResponse
