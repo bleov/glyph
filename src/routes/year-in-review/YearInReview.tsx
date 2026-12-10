@@ -64,17 +64,6 @@ export default function YearInReview() {
   const navigate = useNavigate();
 
   async function handleStart() {
-    if (window.innerWidth < 500) {
-      posthog.capture("year-in-review-small-screen-warning");
-      if (
-        !(await dialog.confirm("Year in Review works best on a larger screen.", {
-          title: "Small Screen Warning",
-          okText: "Continue"
-        }))
-      ) {
-        return;
-      }
-    }
     setLoading(true);
     try {
       const loadedData = await pb.send("/api/year-in-review", { method: "GET" });
