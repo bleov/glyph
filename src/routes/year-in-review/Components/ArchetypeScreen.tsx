@@ -80,7 +80,7 @@ export default function ArchetypeScreen({ data }: { data: YearInReviewResponse }
     if (data.userArchivePuzzlesSolved >= 35) {
       extraPool.push("owl");
     }
-    if (data.userFastestCrosswordTime <= 15 && data.userFastestCrosswordTime !== -1) {
+    if (data.userFastestCrosswordTime <= 20 && data.userFastestCrosswordTime !== -1 && data.userFastestCrosswordTime !== 0) {
       extraPool.push("cheetah");
     }
     if (data.userActiveDays.length >= 250) {
