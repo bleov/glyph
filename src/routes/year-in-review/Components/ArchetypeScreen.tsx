@@ -3,6 +3,7 @@ import type { YearInReviewResponse } from "@/lib/types";
 import { useMemo, useState } from "react";
 import { HStack, Text, VStack } from "rsuite";
 import { motion } from "motion/react";
+import posthog from "posthog-js";
 
 function ArchetypeCard({ backImg, onReveal }: { backImg: string; onReveal?: () => void }) {
   return (
@@ -106,6 +107,7 @@ export default function ArchetypeScreen({ data }: { data: YearInReviewResponse }
             key={archetype}
             backImg={`/images/archetypes/card-${archetype}.webp`}
             onReveal={() => {
+              posthog.capture("year-in-review-archetype-revealed", { archetype });
               setRevealed(true);
             }}
           />

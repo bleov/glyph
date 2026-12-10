@@ -13,6 +13,7 @@ import BreakdownScreen from "./Components/BreakdownScreen";
 import CalendarScreen from "./Components/CalendarScreen";
 import ArchetypeScreen from "./Components/ArchetypeScreen";
 import FinishScreen from "./Components/FinishScreen";
+import posthog from "posthog-js";
 
 type ReviewScreen = "start" | "crossword" | "breakdown" | "calendar" | "global" | "archetype" | "finish";
 
@@ -64,6 +65,7 @@ export default function YearInReview() {
 
   async function handleStart() {
     if (window.innerWidth < 500) {
+      posthog.capture("year-in-review-small-screen-warning");
       if (
         !(await dialog.confirm("Year in Review works best on a larger screen.", {
           title: "Small Screen Warning",
@@ -77,8 +79,10 @@ export default function YearInReview() {
     try {
       const loadedData = await pb.send("/api/year-in-review", { method: "GET" });
       setData(loadedData);
+      posthog.capture("year-in-review-loaded");
     } catch (err) {
       console.error(err);
+      posthog.capture("year-in-review-load-failed");
       return;
     } finally {
       setLoading(false);

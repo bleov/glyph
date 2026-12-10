@@ -1,11 +1,16 @@
 import { fireworks, realistic, stars } from "@/lib/confetti";
 import { HeartIcon, PartyPopperIcon } from "lucide-react";
-import { useRef, useState } from "react";
+import posthog from "posthog-js";
+import { useEffect, useRef, useState } from "react";
 import { Button, Text, VStack } from "rsuite";
 
 export default function FinishScreen() {
   const lastConfettiFn = useRef(0);
   const [celebrations, setCelebrations] = useState(0);
+
+  useEffect(() => {
+    posthog.capture("year-in-review-complete");
+  }, []);
 
   return (
     <VStack spacing={16} align={"center"}>
