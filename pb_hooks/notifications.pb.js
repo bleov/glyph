@@ -18,6 +18,7 @@ routerAdd("GET", "/api/notifications/list", (e) => {
       id: notification.get("id"),
       title: notification.get("title"),
       body: notification.get("body"),
+      link: notification.get("link"),
       unread: !(notification.get("viewed") || []).includes(user.id),
       created: notification.get("created")
     };

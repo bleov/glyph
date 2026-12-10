@@ -3,19 +3,12 @@ import { BellIcon, MegaphoneIcon, XIcon } from "lucide-react";
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import { HStack, IconButton, List, Modal, Text } from "rsuite";
 import Nudge from "./Nudge";
+import type { NotificationsRecord } from "@/lib/pb-types";
+import { Link } from "react-router";
 
 interface NotificationsProps {
   open: boolean;
   setOpen: Dispatch<SetStateAction<boolean>>;
-}
-
-interface NotificationRecord {
-  id: string;
-  title: string;
-  body: string;
-  created: Date;
-  global: boolean;
-  unread: boolean;
 }
 
 function getAgeString(then: Date) {
@@ -45,16 +38,15 @@ function Notification({
   notification,
   setData
 }: {
-  notification: NotificationRecord;
-  setData: Dispatch<SetStateAction<NotificationRecord[]>>;
+  notification: NotificationsRecord;
+  setData: Dispatch<SetStateAction<NotificationsRecord[]>>;
 }) {
   const created = new Date(notification.created);
   const [loading, setLoading] = useState(false);
-
-  return (
-    <List.Item className="notification">
+  const content = (
+    <>
       <HStack>
-        {notification.global && <MegaphoneIcon />}
+        {notification.global && <MegaphoneIcon color={"var(--rs-text-primary)"} />}
         <Text weight="bold" width="100%" className="notification-title" title={notification.title}>
           {notification.title}
         </Text>
@@ -63,7 +55,9 @@ function Notification({
           appearance="subtle"
           icon={<XIcon />}
           loading={loading}
-          onClick={() => {
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
             setLoading(true);
             pb.send(`/api/notifications/${notification.id}/clear`, { method: "POST" })
               .then(() => {
@@ -79,12 +73,24 @@ function Notification({
       </HStack>
       <Text>{notification.body}</Text>
       <Text muted>{getAgeString(created)}</Text>
+    </>
+  );
+
+  return (
+    <List.Item className="notification">
+      {notification.link ? (
+        <Link to={notification.link} draggable={false}>
+          {content}
+        </Link>
+      ) : (
+        content
+      )}
     </List.Item>
   );
 }
 
 export default function Notifications({ open, setOpen }: NotificationsProps) {
-  const [data, setData] = useState<NotificationRecord[]>([]);
+  const [data, setData] = useState<NotificationsRecord[]>([]);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {

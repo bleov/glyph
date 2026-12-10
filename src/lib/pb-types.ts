@@ -309,6 +309,7 @@ export type NotificationsRecord = {
 	created: IsoAutoDateString
 	global?: boolean
 	id: string
+	link?: string
 	recipients?: RecordIdString[]
 	title: string
 	updated: IsoAutoDateString
