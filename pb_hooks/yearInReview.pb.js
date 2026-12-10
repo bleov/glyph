@@ -196,7 +196,7 @@ routerAdd("GET", "/api/year-in-review", (e) => {
   $app.db().newQuery(`
     SELECT COALESCE(MIN(time), -1) time
     FROM leaderboard
-    WHERE user={:userId} AND ${inRangeOnly}
+    WHERE user={:userId} AND (type="mini" OR type ="midi" OR type="daily") AND ${inRangeOnly}
   `).bind({ from, to, userId: user.id }).one(userFastestCrosswordTime);
   const userCustomPuzzlesCreated = $app.countRecords(
     "custom_puzzles",
