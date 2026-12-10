@@ -40,7 +40,7 @@ export default function GlobalScreen({ data }: { data: YearInReviewResponse }) {
             <CountUp from={0} to={Math.floor(days)} duration={2.5} easing="easeOut" className="count-up-text" /> day
             {Math.floor(days) === 1 ? "" : "s"}
           </strong>
-          , and you make up <strong>{Math.floor((data.userTotalCrosswordTime / data.globalTotalCrosswordTime) * 100)}%</strong> of that
+          , and you make up <strong>{((data.userTotalCrosswordTime / data.globalTotalCrosswordTime) * 100).toFixed(2)}%</strong> of that
           total
         </Text>
         <Text size={"md"}>

@@ -22,10 +22,10 @@ export default function FinishScreen() {
         <Text size={"md"}>
           <HeartIcon /> Thanks for playing Glyph <HeartIcon />
         </Text>
-        <Text size={"md"}>
+        <Text size={"md"} align="center">
           You're in the top <strong>{`0.0${"0".repeat(celebrations / 100)}1%`}</strong> of cool people worldwide!
         </Text>
-        {celebrations > 50 && (
+        {celebrations > 10 && (
           <Text size={"md"}>
             You've celebrated <strong>{celebrations.toLocaleString()}</strong> times!
           </Text>

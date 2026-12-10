@@ -1,11 +1,13 @@
 import FlipCard from "@/Components/React-Bits/FlipCard";
 import type { YearInReviewResponse } from "@/lib/types";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { HStack, Text, VStack } from "rsuite";
 import { motion } from "motion/react";
 import posthog from "posthog-js";
 
 function ArchetypeCard({ backImg, onReveal }: { backImg: string; onReveal?: () => void }) {
+  const revealedRef = useRef(false);
+
   return (
     <FlipCard
       front={<img src={"/images/archetypes/card-back.webp"} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />}
@@ -30,7 +32,12 @@ function ArchetypeCard({ backImg, onReveal }: { backImg: string; onReveal?: () =
       shadow
       shadowColor="#000000"
       shadowOpacity={0.35}
-      onFlipChange={onReveal}
+      onFlipChange={() => {
+        if (!revealedRef.current) {
+          revealedRef.current = true;
+          onReveal?.();
+        }
+      }}
     />
   );
 }
