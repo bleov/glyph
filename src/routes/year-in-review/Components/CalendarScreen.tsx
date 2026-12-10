@@ -61,6 +61,7 @@ function MiniCalendar({ month, year, activeDates }: { month: number; year: numbe
 
             return (
               <motion.div
+                key={dayI}
                 initial={{ opacity: isActive ? 0.35 : 0.4, scale: 1 }}
                 animate={{ opacity: isActive ? 1 : 0.4, scale: isActive ? 2 : 1 }}
                 transition={{

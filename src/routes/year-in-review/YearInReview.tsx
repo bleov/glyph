@@ -1,8 +1,8 @@
-import { Button, ButtonToolbar, Center, Content, Heading, HStack, IconButton, Panel, Text, useDialog, VStack } from "rsuite";
+import { Button, ButtonToolbar, Center, Content, Heading, IconButton, Panel, Text, useDialog, VStack } from "rsuite";
 import "@/css/YearInReview.css";
 import { useContext, useState } from "react";
 import GlobalScreen from "./Components/GlobalScreen";
-import { ArrowLeftIcon, ArrowRightIcon, MonitorIcon } from "lucide-react";
+import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
 import { pb } from "@/main";
 import type { YearInReviewResponse } from "@/lib/types";
 import CrosswordScreen from "./Components/TimeScreen";
@@ -114,7 +114,7 @@ export default function YearInReview() {
         {reviewScreen === "calendar" && data && <CalendarScreen data={data} />}
         {reviewScreen === "global" && data && <GlobalScreen data={data} />}
         {reviewScreen === "archetype" && data && <ArchetypeScreen data={data} />}
-        {reviewScreen === "finish" && data && <FinishScreen data={data} />}
+        {reviewScreen === "finish" && data && <FinishScreen />}
         {reviewScreen !== "start" && (
           <ButtonToolbar width={"100%"} justify={"center"} marginTop={16}>
             <IconButton appearance="default" size="lg" icon={<ArrowLeftIcon />} onClick={handlePrev} />

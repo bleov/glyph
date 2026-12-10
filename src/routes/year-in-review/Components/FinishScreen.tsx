@@ -1,10 +1,9 @@
 import { fireworks, realistic, stars } from "@/lib/confetti";
-import type { YearInReviewResponse } from "@/lib/types";
 import { HeartIcon, PartyPopperIcon } from "lucide-react";
 import { useRef, useState } from "react";
 import { Button, Text, VStack } from "rsuite";
 
-export default function FinishScreen({ data }: { data: YearInReviewResponse }) {
+export default function FinishScreen() {
   const lastConfettiFn = useRef(0);
   const [celebrations, setCelebrations] = useState(0);
 
