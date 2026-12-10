@@ -1,0 +1,63 @@
+@keyframes bg-pan {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 100% 100%;
+  }
+}
+
+#root:has(.year-in-review) {
+  margin-inline: 0;
+  width: 100%;
+}
+
+.rs-content.year-in-review {
+  isolation: isolate;
+
+  &::before {
+    z-index: -1;
+    content: "";
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    left: 0;
+    top: 0;
+    opacity: 5%;
+    background-image: url("/images/topography.svg");
+    /*animation: bg-pan 60s infinite linear alternate-reverse;*/
+  }
+
+  .rs-panel {
+    background-color: white;
+    width: clamp(300px, 95vw, 700px);
+    margin-inline: auto;
+
+    &:has(.archetype-screen) {
+      overflow: visible;
+      width: clamp(300px, 95vw, 1100px);
+    }
+  }
+
+  .rs-btn {
+    border-radius: calc(var(--rs-btn-size, 2.25rem) / 2);
+  }
+
+  .bar {
+    background-color: #787c7e;
+    padding: 2px 8px;
+    color: white;
+    text-align: right;
+    min-width: 2.5ch;
+    box-sizing: border-box;
+  }
+
+  .calendar-most-active-text {
+    color: #d0d1d2;
+    font-size: 0.9em;
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    text-align: center;
+  }
+}

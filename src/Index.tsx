@@ -45,7 +45,8 @@ function LinkGroupItem({
   link,
   archiveLink,
   statType,
-  onStatsClick
+  onStatsClick,
+  className
 }: {
   title: string;
   imageSrc: string;
@@ -53,9 +54,10 @@ function LinkGroupItem({
   archiveLink?: string;
   statType?: StatType;
   onStatsClick?: (type: StatType) => void;
+  className?: string;
 }) {
   return (
-    <List.Item>
+    <List.Item className={className ?? ""}>
       <HStack spacing={10} alignItems={"center"}>
         <Link to={link} style={{ display: "flex", flex: 1, minWidth: 0 }}>
           <HStack spacing={10} alignItems={"center"}>
@@ -219,6 +221,12 @@ export default function Index() {
             imageSrc="/icons/custom_crossword/favicon.svg"
             statType="custom"
             onStatsClick={openStats}
+          />
+          <LinkGroupItem
+            title="Year in Review"
+            link="/year-in-review"
+            imageSrc="/images/route-arrow-right.svg"
+            className="year-in-review"
           />
         </LinkGroup>
       </CardGroup>

@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "ignorePatterns": ["dist", "**/*.js"],
+  "ignorePatterns": ["dist", "pb_migrations/*.js"],
   "plugins": ["react"],
   "rules": {
     "no-unused-vars": "warn",
