@@ -67,36 +67,39 @@ export default function usePersistence({
     }
   }
 
-  const cloudSave = async (recordId: string | null): Promise<string | null> => {
-    if (!pb.authStore.isValid) return null;
-    const user = pb.authStore.record;
-    if (!user) return null;
-    const states = pb.collection(stateCollection);
+  const cloudSave = useCallback(
+    async (recordId: string | null): Promise<string | null> => {
+      if (!pb.authStore.isValid) return null;
+      const user = pb.authStore.record;
+      if (!user) return null;
+      const states = pb.collection(stateCollection);
 
-    const record = {
-      user: user.id,
-      puzzle_id: puzzleId,
-      puzzle_date: puzzleDate,
-      state: saveData,
-      complete: isComplete
-    };
-    if (recordId) {
+      const record = {
+        user: user.id,
+        puzzle_id: puzzleId,
+        puzzle_date: puzzleDate,
+        state: saveData,
+        complete: isComplete
+      };
+      if (recordId) {
+        try {
+          await states.update(recordId, record);
+          return recordId;
+        } catch (err) {
+          console.error(err);
+          return recordId;
+        }
+      }
       try {
-        await states.update(recordId, record);
-        return recordId;
+        const created = await states.create(record);
+        return created.id;
       } catch (err) {
         console.error(err);
-        return recordId;
+        return null;
       }
-    }
-    try {
-      const created = await states.create(record);
-      return created.id;
-    } catch (err) {
-      console.error(err);
-      return null;
-    }
-  };
+    },
+    [stateCollection, puzzleId, puzzleDate, saveData, isComplete]
+  );
 
   useEffect(() => {
     cloudSaveRef.current = cloudSave;

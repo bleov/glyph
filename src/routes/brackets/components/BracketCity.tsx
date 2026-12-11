@@ -1,8 +1,11 @@
 import type { BracketCityGame } from "@/lib/types";
 import { Box, Button, Content, Footer, Header, HStack, Input, Loader, Text, useDialog, VStack } from "rsuite";
 import parse, { buildActivePuzzle, type BracketCityNode } from "../parsePuzzle";
-import { createContext, useContext, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from "react";
-import usePersistence from "../hooks/usePersistence";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from "react";
+import localforage from "localforage";
+import posthog from "posthog-js";
+import { pb } from "@/main";
+import usePersistence from "@/lib/usePersistence";
 import { getVariants } from "../data/variants";
 import BracketsResults from "./BracketCityResults";
 import BracketCityLeaderboard from "./BracketCityLeaderboard";
@@ -33,6 +36,8 @@ export default function BracketCity({ data }: { data: BracketCityGame }) {
   const hintsUsedRef = useRef<number>(0);
   const [today] = useState(() => new Date());
   const [modalState, setModalState] = useState<"leaderboard" | "results" | null>(null);
+  const saveReadyRef = useRef(false);
+  const recordIdRef = useRef<string | null>(null);
 
   const { puzzle: activePuzzleString, highlight } = buildActivePuzzle(data.initialPuzzle, data.solutions, bank, lastCorrect);
   const activePuzzle = parse(activePuzzleString);
@@ -81,7 +86,96 @@ export default function BracketCity({ data }: { data: BracketCityGame }) {
     setLastCorrect,
     highlight
   };
-  usePersistence(puzzleContextValue, complete, data, setLoading);
+  const save = useMemo(
+    () => ({
+      activePeeks,
+      hintsUsed: hintsUsedRef.current,
+      bank,
+      incorrectAnswers,
+      lastCorrect
+    }),
+    [activePeeks, bank, incorrectAnswers, lastCorrect]
+  );
+  const { cloudLoad, cloudSave, localSave } = usePersistence({
+    stateCollection: "brackets_state",
+    gameId: "brackets",
+    puzzleId: data.shortCode,
+    puzzleDate: data.puzzleDate,
+    saveData: save,
+    isComplete: complete
+  });
+
+  const submitScore = useCallback(() => {
+    if (!pb.authStore.isValid) return;
+    const user = pb.authStore.record;
+    if (!user) return;
+
+    const leaderboard = pb.collection("brackets_leaderboard");
+    const record = {
+      user: user.id,
+      puzzle_id: data.shortCode,
+      puzzle_date: data.puzzleDate,
+      peek_count: save.activePeeks.length,
+      hint_count: save.hintsUsed,
+      incorrect_count: save.incorrectAnswers
+    };
+    void leaderboard.create(record).catch(() => {});
+    posthog.capture("brackets_leaderboard_submit");
+  }, [data.shortCode, data.puzzleDate, save]);
+
+  useEffect(() => {
+    cloudLoad()
+      .then((recordId) => {
+        recordIdRef.current = recordId || null;
+        localforage
+          .getItem(`brackets-${data.shortCode}`)
+          .then((saved: any) => {
+            if (saved) {
+              setActivePeeks(saved.activePeeks);
+              hintsUsedRef.current = saved.hintsUsed;
+              setBank(saved.bank);
+              setIncorrectAnswers(saved.incorrectAnswers);
+              setLastCorrect(saved.lastCorrect ?? null);
+            }
+            setTimeout(() => {
+              saveReadyRef.current = true;
+              setLoading(false);
+            }, 50);
+          })
+          .catch(() => {
+            setTimeout(() => {
+              saveReadyRef.current = true;
+              setLoading(false);
+            }, 50);
+          });
+      })
+      .catch((err) => {
+        console.error(err);
+        setTimeout(() => {
+          saveReadyRef.current = true;
+          setLoading(false);
+        }, 50);
+      });
+  }, [data.shortCode]);
+
+  useEffect(() => {
+    if (!saveReadyRef.current || loading) return;
+    localSave(save).catch(console.error);
+  }, [save, loading, localSave]);
+
+  useEffect(() => {
+    if (!saveReadyRef.current) return;
+    void cloudSave(recordIdRef.current).then((recordId) => {
+      if (recordId) recordIdRef.current = recordId;
+    });
+  }, [save, cloudSave]);
+
+  useEffect(() => {
+    if (complete) {
+      submitScore();
+      posthog.capture("brackets_complete", { puzzleId: data.shortCode });
+    }
+  }, [complete, submitScore, data.shortCode]);
 
   if (loading) {
     return <Loader center />;
