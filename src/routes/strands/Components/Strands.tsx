@@ -1,13 +1,15 @@
 import type { StrandsGame } from "@/lib/types";
-import { createContext, useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { createContext, useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { Container, VStack, Box, Loader, Stack, useMediaQuery } from "rsuite";
 import "@/css/Strands.css";
 import StrandsSidebar from "./StrandsSidebar";
 import StrandsText from "./StrandsText";
 import StrandsGrid from "./StrandsGrid";
 import StrandsSVG from "./StrandsSVG";
-import usePersistence from "../hooks/usePersistence";
-
+import localforage from "localforage";
+import posthog from "posthog-js";
+import { pb } from "@/main";
+import usePersistence from "@/lib/usePersistence";
 import StrandsResults from "./StrandsResults";
 import StrandsLeaderboard from "./StrandsLeaderboard";
 
@@ -54,6 +56,8 @@ export default function Strands({ data }: StrandsProps) {
   const [gameHistory, setGameHistory] = useState("");
   const [lastInputType, setLastInputType] = useState<"click" | "drag">("click");
   const [modalState, setModalState] = useState<"results" | "leaderboard" | null>(null);
+  const saveReadyRef = useRef(false);
+  const recordIdRef = useRef<string | null>(null);
 
   const isCollapsed: boolean = useMediaQuery("(max-width: 730px)")[0];
 
@@ -85,7 +89,91 @@ export default function Strands({ data }: StrandsProps) {
     setLoading
   };
 
-  usePersistence(context);
+  const save = useMemo(
+    () => ({
+      selectedCells,
+      revealedCells,
+      spangramRevealedCells,
+      hintProgress,
+      foundHints,
+      revealedHintCells,
+      gameHistory,
+      hintsUsed
+    }),
+    [selectedCells, revealedCells, spangramRevealedCells, hintProgress, foundHints, revealedHintCells, gameHistory, hintsUsed]
+  );
+  const saveRef = useRef(save);
+  useEffect(() => {
+    saveRef.current = save;
+  }, [save]);
+
+  const { cloudLoad, cloudSave, localSave } = usePersistence({
+    stateCollection: "strands_state",
+    gameId: "strands",
+    puzzleId: data.id,
+    puzzleDate: data.printDate,
+    saveData: save,
+    isComplete,
+    cloudSaveThrottleMs: 1000
+  });
+
+  useEffect(() => {
+    cloudLoad()
+      .then((recordId) => {
+        recordIdRef.current = recordId || null;
+        return localforage.getItem(`strands-${data.id}`);
+      })
+      .then((saved: any) => {
+        if (saved) {
+          setSelectedCells(saved.selectedCells);
+          setRevealedCells(saved.revealedCells);
+          setSpangramRevealedCells(saved.spangramRevealedCells);
+          setHintProgress(saved.hintProgress);
+          setFoundHints(saved.foundHints);
+          setRevealedHintCells(saved.revealedHintCells);
+          setHintsUsed(saved.hintsUsed);
+          setGameHistory(saved.gameHistory);
+        }
+      })
+      .catch(console.error)
+      .finally(() => {
+        setTimeout(() => {
+          saveReadyRef.current = true;
+          setLoading(false);
+        }, 50);
+      });
+  }, [data.id]);
+
+  useEffect(() => {
+    if (!saveReadyRef.current || loading) return;
+    localSave(save).catch(console.error);
+  }, [save, loading, localSave]);
+
+  useEffect(() => {
+    if (!saveReadyRef.current) return;
+    void cloudSave(recordIdRef.current).then((recordId) => {
+      if (recordId) recordIdRef.current = recordId;
+    });
+  }, [revealedCells, spangramRevealedCells, hintProgress, foundHints, revealedHintCells, hintsUsed, cloudSave]);
+
+  useEffect(() => {
+    if (!isComplete || !pb.authStore.isValid) return;
+    const user = pb.authStore.record;
+    if (!user) return;
+
+    const leaderboard = pb.collection("strands_leaderboard");
+    void leaderboard
+      .create({
+        user: user.id,
+        puzzle_id: data.id,
+        puzzle_date: data.printDate,
+        hints_used: saveRef.current.hintsUsed,
+        state: saveRef.current
+      })
+      .catch(console.error);
+
+    posthog.capture("strands_complete", { puzzleId: data.id });
+  }, [isComplete, revealedCells, spangramRevealedCells, data.id, data.printDate, data.themeWords.length]);
 
   if (loading) {
     return <Loader center />;
