@@ -6,8 +6,9 @@ import { useCallback, useEffect, useMemo, useRef } from "react";
 import { fireworks } from "@/lib/confetti";
 import { pb } from "@/main";
 import { useCrosswordContext } from "../Components/CrosswordContext";
+import { saveLocalPuzzleData } from "../storage";
 
-export function usePersistence() {
+export function useXwdPersistence() {
   const {
     user,
     data,
@@ -113,7 +114,7 @@ export function usePersistence() {
     });
   }, [data.id, data.publicationDate, keyboardOpen, options, timeRef, type, user, readOnly]);
 
-  const throttledCloudSave = useMemo(() => throttle(cloudSave, 4000), [cloudSave]);
+  const throttledCloudSave = useMemo(() => throttle(cloudSave, 2000), [cloudSave]);
 
   useEffect(() => {
     throttledCloudSave();
@@ -130,10 +131,10 @@ export function usePersistence() {
       incorrectShown.current = false;
       posthog.capture("completed_puzzle", { puzzle: data.id, puzzleDate: data.publicationDate, time: timeRef.current, autoCheck });
       setComplete(true);
-      localforage.setItem(`complete-${data.id}`, true).then(() => {
+      saveLocalPuzzleData(data.id, "complete", true).then(() => {
         cloudSave();
         submitScore();
-      });
+      }).catch(console.error);
       if (document.fullscreenElement) {
         document.exitFullscreen();
       }

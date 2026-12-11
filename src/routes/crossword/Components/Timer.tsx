@@ -1,4 +1,3 @@
-import localforage from "localforage";
 import posthog from "posthog-js";
 import { useContext, useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import { useStopwatch } from "react-timer-hook";
@@ -7,6 +6,7 @@ import { PauseIcon } from "lucide-react";
 
 import type { Crossword } from "@/lib/types";
 import { CrosswordAppState } from "../state";
+import { saveLocalPuzzleData } from "../storage";
 
 interface TimerProps {
   onPause: () => void;
@@ -49,7 +49,7 @@ export default function Timer({ onPause, running, setTime, puzzle, restoredTime,
 
   useEffect(() => {
     setTime([minutes, seconds]);
-    localforage.setItem(`time-${puzzle.id}`, totalSeconds);
+    void saveLocalPuzzleData(puzzle.id, "time", totalSeconds).catch(console.error);
   }, [minutes, seconds]);
 
   useEffect(() => {

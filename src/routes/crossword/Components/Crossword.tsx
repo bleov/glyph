@@ -14,8 +14,9 @@ import PuzzleMenu from "./PuzzleMenu";
 import VictoryModal from "./VictoryModal";
 import { useBoardRenderer } from "../hooks/useBoardRenderer";
 import { useInput } from "../hooks/useInput";
-import { usePersistence } from "../hooks/usePersistence";
+import { useXwdPersistence } from "../hooks/useXwdPersistence";
 import useReplayRecorder, { decodeReplay, replayEvents } from "../hooks/useReplayRecorder";
+import { puzzleTimestampKey, saveLocalPuzzleData } from "../storage";
 
 const Keyboard = lazy(async () => ({
   default: (await import("@/Components/VirtualKeyboard")).default
@@ -188,7 +189,7 @@ export default function Crossword({ data, startTouched, timeRef, stateDocId, alr
           newState[cellIndex] = letter;
         }
         if (!readOnly) {
-          localforage.setItem(puzzleStorageKey(data.id, "state"), newState);
+          void saveLocalPuzzleData(data.id, "state", newState).catch(console.error);
         }
         return newState;
       });
@@ -225,10 +226,10 @@ export default function Crossword({ data, startTouched, timeRef, stateDocId, alr
   useEffect(() => {
     if (readOnly) return;
     if (autoCheck) {
-      localforage.setItem(puzzleStorageKey(data.id, "cheated"), true);
+      void saveLocalPuzzleData(data.id, "cheated", true).catch(console.error);
       posthog.capture("enabled_autocheck", { puzzle: data.id, puzzleDate: data.publicationDate, time: timeRef.current });
     }
-    localforage.setItem(puzzleStorageKey(data.id, "autocheck"), autoCheck);
+    void saveLocalPuzzleData(data.id, "autocheck", autoCheck).catch(console.error);
   }, [autoCheck]);
 
   const getFirstEmptyCell = useCallback(
@@ -413,7 +414,7 @@ export default function Crossword({ data, startTouched, timeRef, stateDocId, alr
 
   useEffect(() => {
     if (readOnly) return;
-    localforage.setItem(puzzleStorageKey(data.id, "selected"), [selected, direction]);
+    void saveLocalPuzzleData(data.id, "selected", [selected, direction]).catch(console.error);
   }, [selected, direction, data.id]);
 
   let globalSelectedClue: CrosswordClue | null = null;
@@ -643,7 +644,7 @@ function CrosswordContent({ contextValue }: { contextValue: CrosswordContextValu
 
   const { activateRebusMode, handleKeyDown } = useInput();
   useBoardRenderer();
-  usePersistence();
+  useXwdPersistence();
 
   let activeClues: number[] = [];
   let selectedClue = -1;
@@ -694,7 +695,10 @@ function CrosswordContent({ contextValue }: { contextValue: CrosswordContextValu
   const relatedClueSet = new Set(relatedClues);
 
   async function clearLocalPuzzleData(id = data.id): Promise<void> {
-    await Promise.all(localPuzzleDataKeys.map((key) => localforage.removeItem(puzzleStorageKey(id, key))));
+    await Promise.all([
+      ...localPuzzleDataKeys.map((key) => localforage.removeItem(puzzleStorageKey(id, key))),
+      localforage.removeItem(puzzleTimestampKey(id))
+    ]);
     return;
   }
 

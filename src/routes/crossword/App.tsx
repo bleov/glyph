@@ -32,6 +32,7 @@ import { Stats } from "../../Components/Stats";
 import type { CustomPuzzlesResponse, ShapesRecord, UsersRecord } from "@/lib/pb-types";
 import PuzzleLoadError, { type PuzzleLoadErrorType } from "@/Components/PuzzleLoadError";
 import ArchivePage from "@/Components/ArchivePage";
+import { puzzleTimestampKey } from "./storage";
 
 function App({ type }: { type: "mini" | "daily" | "midi" | "custom" }) {
   const [data, setData] = useState<CrosswordType | null>(null);
@@ -197,13 +198,26 @@ function App({ type }: { type: "mini" | "daily" | "midi" | "custom" }) {
           console.log("Found cloud save:", record.id);
           console.log("Restored cloud time:", record.time);
           stateDocId.current = record.id;
+          const [localTimestamp, localTime, localComplete] = await Promise.all([
+            localforage.getItem<number>(puzzleTimestampKey(data.id)),
+            localforage.getItem<number>(`time-${data.id}`),
+            localforage.getItem<boolean>(`complete-${data.id}`)
+          ]);
+          if (localTimestamp !== null && localTimestamp > Date.parse(record.updated)) {
+            setAlreadyCompleted(Boolean(localComplete));
+            setRestoredTime(typeof localTime === "number" ? localTime : 0);
+            setCloudLoading(false);
+            return;
+          }
+
           await Promise.all([
             localforage.setItem(`autocheck-${data.id}`, record.autocheck),
             localforage.setItem(`state-${data.id}`, record.board_state),
             localforage.setItem(`time-${data.id}`, record.time),
             localforage.setItem(`selected-${data.id}`, record.selected),
             localforage.setItem(`complete-${data.id}`, record.complete),
-            localforage.setItem(`cheated-${data.id}`, record.cheated)
+            localforage.setItem(`cheated-${data.id}`, record.cheated),
+            localforage.setItem(puzzleTimestampKey(data.id), Date.parse(record.updated))
           ]);
           if (record.complete) {
             setAlreadyCompleted(true);
