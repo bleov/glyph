@@ -2,12 +2,15 @@ import type { CrypticGame } from "@/lib/types";
 import CrypticClue from "./CrypticClue";
 import CrypticInput from "./CrypticInput";
 import { Button, ButtonToolbar, Center, Loader, Modal, Text, VStack } from "rsuite";
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Menu, MenuDivider, MenuItem } from "@szhsin/react-menu";
 import CrytpicKeyboard from "./CrypticKeyboard";
 import { LightbulbIcon } from "lucide-react";
+import localforage from "localforage";
+import posthog from "posthog-js";
+import { pb } from "@/main";
+import usePersistence from "@/lib/usePersistence";
 import CrypticResults from "./CrypticResults";
-import usePersistence from "../hooks/usePersistence";
 import CrypticLeaderboard from "./CrypticLeaderboard";
 import positiveWords from "../data/positive_words.json";
 
@@ -26,6 +29,24 @@ export default function Cryptic({ data }: { data: CrypticGame }) {
   const [modalState, setModalState] = useState<"results" | "leaderboard" | null>(null);
   const [resultText, setResultText] = useState<string>(positiveWord ? positiveWord + "!" : "Well done!");
   const [complete, setComplete] = useState(false);
+  const saveReadyRef = useRef(false);
+  const recordIdRef = useRef<string | null>(null);
+
+  const save = {
+    entry,
+    revealed,
+    hints,
+    complete
+  };
+  const { cloudLoad, cloudSave, localSave } = usePersistence({
+    stateCollection: "cryptic_state",
+    gameId: "cryptic",
+    puzzleId: data.puzzleId,
+    puzzleDate: data.date,
+    saveData: save,
+    isComplete: complete,
+    cloudSaveThrottleMs: 2000
+  });
 
   const hintTexts: Record<string, string> = {};
   for (const hint of data.hints) {
@@ -73,7 +94,69 @@ export default function Cryptic({ data }: { data: CrypticGame }) {
     }
   }
 
-  usePersistence(data, setLoading, entry, revealed, hints, complete, setEntry, setRevealed, setHints, setComplete);
+  const submitScore = useCallback(() => {
+    if (!pb.authStore.isValid) return;
+    const user = pb.authStore.record;
+    if (!user) return;
+
+    const leaderboard = pb.collection("cryptic_leaderboard");
+    const record = {
+      user: user.id,
+      puzzle_id: data.puzzleId,
+      puzzle_date: data.date,
+      hint_count: hints.length,
+      hint_order: hints
+    };
+    void leaderboard.create(record).catch(() => {});
+    posthog.capture("cryptic_leaderboard_submit");
+  }, [data.puzzleId, data.date, hints]);
+
+  useEffect(() => {
+    if (!saveReadyRef.current) return;
+    localSave(save).catch(console.error);
+  }, [entry, revealed, hints, complete, data.puzzleId, loading, localSave]);
+
+  useEffect(() => {
+    cloudLoad()
+      .then((recordId) => {
+        recordIdRef.current = recordId || null;
+        localforage
+          .getItem(`cryptic-${data.puzzleId}`)
+          .then((saved: any) => {
+            if (saved) {
+              setEntry(saved.entry);
+              setHints(saved.hints);
+              setRevealed(saved.revealed);
+              setComplete(saved.complete);
+            }
+            setTimeout(() => {
+              saveReadyRef.current = true;
+              setLoading(false);
+            }, 50);
+          })
+          .catch(() => {
+            setLoading(false);
+          });
+      })
+      .catch((err) => {
+        console.error(err);
+        setLoading(false);
+      });
+  }, [data.puzzleId]);
+
+  useEffect(() => {
+    if (!saveReadyRef.current) return;
+    void cloudSave(recordIdRef.current).then((recordId) => {
+      if (recordId) recordIdRef.current = recordId;
+    });
+  }, [entry, revealed, hints, complete, cloudSave]);
+
+  useEffect(() => {
+    if (complete) {
+      submitScore();
+      posthog.capture("cryptic_complete", { puzzleId: data.puzzleId });
+    }
+  }, [complete, submitScore, data.puzzleId]);
 
   if (loading) {
     return <Loader center />;
