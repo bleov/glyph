@@ -1,12 +1,15 @@
 import type { WordleGame } from "@/lib/types";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Center, HStack, Loader, Message, useToaster, VStack } from "rsuite";
 import WordleTile from "./WordleTile";
 import WordleKeyboard from "./WordleKeyboard";
 import words from "../data/words.json";
+import localforage from "localforage";
+import posthog from "posthog-js";
+import { pb } from "@/main";
 
 import "@/css/Wordle.css";
-import usePersistence from "../hooks/usePersistence";
+import usePersistence from "@/lib/usePersistence";
 import WordleResults from "./WordleResults";
 import WordleLeaderboard from "./WordleLeaderboard";
 
@@ -28,6 +31,8 @@ export default function Wordle({ data }: { data: WordleGame }) {
   const [modalState, setModalState] = useState<"results" | "leaderboard" | null>(null);
   const toaster = useToaster();
   const wordList = useRef<string[]>(words);
+  const saveReadyRef = useRef(false);
+  const recordIdRef = useRef<string | null>(null);
 
   const answer = data.solution.toLowerCase();
   const states = new Array(rows).fill(0).map(() => new Array(columns).fill(""));
@@ -187,7 +192,91 @@ export default function Wordle({ data }: { data: WordleGame }) {
     }
   }, [data]);
 
-  usePersistence(letters, setLetters, completeRows, setCompleteRows, complete, data, setLoading);
+  const save = useMemo(
+    () => ({
+      letters,
+      completeRows,
+      complete
+    }),
+    [letters, completeRows, complete]
+  );
+  const { cloudLoad, cloudSave, localSave } = usePersistence({
+    stateCollection: "wordle_state",
+    gameId: "wordle",
+    puzzleId: data.id,
+    puzzleDate: data.print_date,
+    saveData: save,
+    isComplete: complete,
+    cloudSaveThrottleMs: 2000
+  });
+
+  const submitScore = useCallback(() => {
+    if (!pb.authStore.isValid) return;
+    const user = pb.authStore.record;
+    if (!user) return;
+
+    const leaderboard = pb.collection("wordle_leaderboard");
+    const record = {
+      user: user.id,
+      puzzle_id: data.id,
+      puzzle_date: data.print_date,
+      guesses: save.completeRows.length,
+      state: save
+    };
+    void leaderboard.create(record).catch(() => {});
+    posthog.capture("wordle_leaderboard_submit");
+  }, [data.id, data.print_date, save]);
+
+  useEffect(() => {
+    cloudLoad()
+      .then((recordId) => {
+        recordIdRef.current = recordId || null;
+        localforage
+          .getItem(`wordle-${data.id}`)
+          .then((saved: any) => {
+            if (saved) {
+              setLetters(saved.letters);
+              setCompleteRows(saved.completeRows);
+            }
+            setTimeout(() => {
+              saveReadyRef.current = true;
+              setLoading(false);
+            }, 50);
+          })
+          .catch(() => {
+            setTimeout(() => {
+              saveReadyRef.current = true;
+              setLoading(false);
+            }, 50);
+          });
+      })
+      .catch((err) => {
+        console.error(err);
+        setTimeout(() => {
+          saveReadyRef.current = true;
+          setLoading(false);
+        }, 50);
+      });
+  }, [data.id]);
+
+  useEffect(() => {
+    if (!saveReadyRef.current || loading) return;
+    localSave(save).catch(console.error);
+  }, [save, loading, localSave]);
+
+  useEffect(() => {
+    if (!saveReadyRef.current || completeRows.length === 0) return;
+    void cloudSave(recordIdRef.current).then((recordId) => {
+      if (recordId) recordIdRef.current = recordId;
+    });
+  }, [save, completeRows, cloudSave]);
+
+  useEffect(() => {
+    if (complete) {
+      submitScore();
+      posthog.capture("wordle_complete", { puzzleId: data.id });
+    }
+  }, [complete, submitScore, data.id]);
 
   if (loading) {
     return <Loader center />;

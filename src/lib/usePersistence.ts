@@ -51,6 +51,7 @@ export default function usePersistence({
       ]);
       const cloudTimestamp = Date.parse(record.updated);
       if (localState !== null && localTimestamp !== null && localTimestamp > cloudTimestamp) {
+        console.log("persistence: using local state");
         return record.id;
       }
 
