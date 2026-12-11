@@ -1,10 +1,12 @@
 import type { ConnectionsCard, ConnectionsGame } from "@/lib/types";
-import { createContext, useEffect, useLayoutEffect, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from "react";
+import { createContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from "react";
 import { Box, VStack, HStack, Button, ButtonToolbar, useToaster, Message, Loader } from "rsuite";
 import { ConnectionsCard as ConnectionsCardElement } from "./ConnectionsCard";
 import { ConnectionsMistakes } from "./ConnectionsMistakes";
 import { ConnectionsCategory } from "./ConnectionsCategory";
-import usePersistence from "../hooks/usePersistence";
+import localforage from "localforage";
+import { pb } from "@/main";
+import usePersistence from "@/lib/usePersistence";
 import ConnectionsResults from "./ConnectionsResults";
 import ConnectionsLeaderboard from "./ConnectionsLeaderboard";
 import posthog from "posthog-js";
@@ -58,6 +60,8 @@ export default function Connections({ data }: ConnectionsProps) {
   const [modalState, setModalState] = useState<"results" | "leaderboard" | null>(null);
   const [resultText, setResultText] = useState<string>("Well done!");
   const [slidingCards, setSlidingCards] = useState<number[]>([]);
+  const saveReadyRef = useRef(false);
+  const recordIdRef = useRef<string | null>(null);
 
   const toaster = useToaster();
   const complete = correctCategories.length === 4 || mistakes >= 4;
@@ -85,7 +89,93 @@ export default function Connections({ data }: ConnectionsProps) {
     revealedCategoriesRef
   };
 
-  usePersistence(context);
+  const save = useMemo(
+    () => ({
+      guesses,
+      mistakes,
+      selectedCards,
+      correctCategories,
+      rows
+    }),
+    [guesses, mistakes, selectedCards, correctCategories, rows]
+  );
+  const saveRef = useRef(save);
+  useEffect(() => {
+    saveRef.current = save;
+  }, [save]);
+
+  const { cloudLoad, cloudSave, localSave } = usePersistence({
+    stateCollection: "connections_state",
+    gameId: "connections",
+    puzzleId: data.id,
+    puzzleDate: data.print_date,
+    saveData: save,
+    isComplete: complete,
+    cloudSaveThrottleMs: 1000
+  });
+
+  useEffect(() => {
+    cloudLoad()
+      .then((recordId) => {
+        recordIdRef.current = recordId || null;
+        return localforage.getItem(`connections-${data.id}`);
+      })
+      .then((saved: any) => {
+        if (saved) {
+          setGuesses(saved.guesses);
+          setMistakes(saved.mistakes);
+          setSelectedCards(saved.selectedCards);
+          setCorrectCategories(saved.correctCategories);
+          setRows(saved.rows);
+        }
+      })
+      .catch(console.error)
+      .finally(() => {
+        setTimeout(() => {
+          saveReadyRef.current = true;
+          setLoading(false);
+        }, 50);
+      });
+  }, [data.id]);
+
+  useEffect(() => {
+    if (!saveReadyRef.current || loading) return;
+    localSave(save).catch(console.error);
+  }, [save, loading, localSave]);
+
+  useEffect(() => {
+    if (!saveReadyRef.current || guesses.length === 0) return;
+    void cloudSave(recordIdRef.current).then((recordId) => {
+      if (recordId) recordIdRef.current = recordId;
+    });
+  }, [guesses, cloudSave]);
+
+  useEffect(() => {
+    if (!complete) return;
+
+    if (pb.authStore.isValid) {
+      const user = pb.authStore.record;
+      if (user) {
+        const order = saveRef.current.correctCategories.map((category) =>
+          revealedCategoriesRef.current.includes(category) ? -1 : category
+        );
+        void pb
+          .collection("connections_leaderboard")
+          .create({
+            user: user.id,
+            puzzle_id: data.id,
+            puzzle_date: data.print_date,
+            mistakes: saveRef.current.mistakes,
+            order,
+            guesses: saveRef.current.guesses
+          })
+          .catch(console.error);
+        posthog.capture("connections_leaderboard_submit");
+      }
+    }
+
+    posthog.capture("connections_complete", { puzzleId: data.id });
+  }, [complete, data.id, data.print_date]);
 
   if (import.meta.env.DEV) {
     // @ts-ignore

@@ -50,7 +50,7 @@ export default function usePersistence({
         localforage.getItem<number>(storageTimestampKey)
       ]);
       const cloudTimestamp = Date.parse(record.updated);
-      if (localState !== null && localTimestamp !== null && localTimestamp > cloudTimestamp) {
+      if (!record.complete && localState !== null && localTimestamp !== null && localTimestamp > cloudTimestamp) {
         console.log("persistence: using local state");
         return record.id;
       }
