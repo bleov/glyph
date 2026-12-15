@@ -42,9 +42,41 @@
   --rs-btn-primary-active-bg: black !important;
 }
 
+.rs-theme-dark {
+  /* https://oklch.fyi/color-palettes/gray */
+  --rs-gray-900: oklch(0.162 0 0);
+  --rs-gray-800: oklch(0.195 0 0);
+  --rs-gray-700: oklch(0.254 0 0);
+  --rs-gray-600: oklch(0.302 0 0);
+  --rs-gray-500: oklch(0.348 0 0);
+  --rs-gray-400: oklch(0.396 0 0);
+  --rs-gray-300: oklch(0.459 0 0);
+  --rs-gray-200: oklch(0.649 0 0);
+  --rs-gray-100: oklch(0.72 0 0);
+  --rs-gray-50: oklch(0.863 0 0);
+  --rs-gray-0: oklch(0.933 0 0);
+
+  /* https://oklch.fyi/color-palettes/indigo */
+  --rs-primary-900: oklch(0.182 0.027 275);
+  --rs-primary-800: oklch(0.213 0.038 275);
+  --rs-primary-700: oklch(0.278 0.075 275);
+  --rs-primary-600: oklch(0.329 0.104 275);
+  --rs-primary-500: oklch(0.375 0.128 275);
+  --rs-primary-400: oklch(0.426 0.149 275);
+  --rs-primary-300: oklch(0.494 0.17 275);
+  --rs-primary-200: oklch(0.58 0.19 275);
+  --rs-primary-100: oklch(0.632 0.185 275);
+  --rs-primary-50: oklch(0.685 0.173 275);
+  --rs-primary-0: oklch(0.85 0.107 275);
+}
+
 :root:has(.mini-container):has(.react-simple-keyboard:not(.hidden)) {
   overflow: hidden;
   overscroll-behavior: none;
+}
+
+:root:has(.rs-theme-dark) {
+  color-scheme: dark;
 }
 
 .merriweather-bold {
@@ -283,7 +315,7 @@ canvas {
     top: 0;
     padding-block-start: 15px;
     z-index: 2;
-    background-color: white;
+    background-color: var(--rs-body);
     overflow-x: auto;
   }
   overflow-y: scroll;
@@ -335,7 +367,7 @@ canvas {
       overflow-x: auto;
       top: 0;
       z-index: 2;
-      background-color: white;
+      background-color: var(--rs-bg-overlay);
     }
 
     .rs-tabs-content {
