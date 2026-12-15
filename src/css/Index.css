@@ -47,6 +47,20 @@
   }
 }
 
+.rs-theme-dark {
+  .index {
+    .year-in-review {
+      img {
+        filter: invert(1);
+      }
+
+      &::before {
+        filter: invert(1);
+      }
+    }
+  }
+}
+
 #root:has(.index) {
   width: 95vw;
 }

@@ -140,7 +140,7 @@ createRoot(document.getElementById("root")!).render(
         reactComponentStack: errorInfo.componentStack
       })}
     >
-      <CustomProvider>
+      <CustomProvider theme="dark">
         <Main />
       </CustomProvider>
     </PostHogErrorBoundary>

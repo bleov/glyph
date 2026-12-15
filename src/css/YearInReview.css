@@ -29,7 +29,7 @@
   }
 
   .rs-panel {
-    background-color: white;
+    background-color: var(--rs-body);
     width: clamp(300px, 95vw, 700px);
     margin-inline: auto;
 
@@ -59,5 +59,13 @@
     bottom: 0;
     width: 100%;
     text-align: center;
+  }
+}
+
+.rs-theme-dark {
+  .rs-content.year-in-review {
+    &::before {
+      filter: invert(1);
+    }
   }
 }
