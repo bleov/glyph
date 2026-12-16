@@ -6,10 +6,11 @@ import PuzzleLoadError, { type PuzzleLoadErrorType } from "@/Components/PuzzleLo
 const ConnectionsApp = lazy(() => import("../connections/App"));
 const CrosswordApp = lazy(() => import("../crossword/App"));
 const WordleApp = lazy(() => import("../wordle/App"));
+const BracketsApp = lazy(() => import("../brackets/App"));
 
 export default function GameRouter() {
   const params = useParams();
-  const [type, setType] = useState<"crossword" | "connections" | "wordle" | null>(null);
+  const [type, setType] = useState<"crossword" | "connections" | "wordle" | "brackets" | null>(null);
   const [error, setError] = useState<PuzzleLoadErrorType | null>(null);
 
   useEffect(() => {
@@ -21,6 +22,8 @@ export default function GameRouter() {
             setType("connections");
           } else if (res.type === "wordle") {
             setType("wordle");
+          } else if (res.type === "brackets") {
+            setType("brackets");
           } else {
             setType("crossword");
           }
@@ -46,5 +49,8 @@ export default function GameRouter() {
   }
   if (type === "wordle") {
     return <WordleApp custom={true} />;
+  }
+  if (type === "brackets") {
+    return <BracketsApp custom={true} />;
   }
 }

@@ -472,6 +472,13 @@ export default function CustomPage() {
           <Tab title="Wordle" eventKey="wordle" icon={<Image src="/icons/wordle/favicon.svg" width={16} height={16} draggable={false} />}>
             <PuzzleGrid type="wordle" active={activeTab === "wordle"} />
           </Tab>
+          <Tab
+            title="Bracket City"
+            eventKey="brackets"
+            icon={<Image src="/icons/brackets/favicon.svg" width={16} height={16} draggable={false} />}
+          >
+            <PuzzleGrid type="brackets" active={activeTab === "brackets"} />
+          </Tab>
         </Tabs>
       </Panel>
     </>

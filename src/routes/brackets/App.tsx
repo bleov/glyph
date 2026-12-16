@@ -8,8 +8,9 @@ import BracketCity from "./components/BracketCity";
 import "@/css/Brackets.css";
 import ArchivePage from "@/Components/ArchivePage";
 import PuzzleLoadError, { type PuzzleLoadErrorType } from "@/Components/PuzzleLoadError";
+import type { CustomPuzzlesResponse } from "@/lib/pb-types";
 
-export default function App() {
+export default function App({ custom = false }: { custom?: boolean }) {
   const [data, setData] = useState<BracketCityGame | null>(null);
   const [error, setError] = useState<PuzzleLoadErrorType | null>(null);
 
@@ -25,35 +26,59 @@ export default function App() {
   }, []);
 
   const fetchData = useCallback(async () => {
-    try {
-      if (params.date === "today") {
-        const todayData = await pb.send("/api/today/brackets", {
-          method: "GET"
-        });
-        setData(todayData);
-        posthog.capture("load_brackets");
-      } else if (!isArchive) {
-        const archiveData = await pb.collection("archive").getFirstListItem<typedArchiveResponse>(
-          pb.filter("publication_date = {:date}", {
-            date: params.date
-          }),
-          { fields: "brackets" }
-        );
-        if (archiveData.brackets !== null) {
-          setData(archiveData.brackets as unknown as BracketCityGame);
-          posthog.capture("load_archive_brackets");
-        } else {
-          setError("NOT_ARCHIVED");
-        }
+    if (custom) {
+      if (params.id) {
+        pb.collection("custom_puzzles")
+          .getOne<CustomPuzzlesResponse<BracketCityGame>>(params.id)
+          .then((record) => {
+            const newData = record.puzzle;
+
+            if (!newData) {
+              setError("CORRUPTED");
+              console.error("No puzzle data found for custom puzzle");
+              return;
+            }
+
+            newData.shortCode = record.id.toString();
+            setData(newData);
+            posthog.capture("load_custom_brackets");
+          })
+          .catch((err) => {
+            console.error(err);
+            setError(err?.toString().includes("404") ? "NOT_FOUND" : "NETWORK_ERROR");
+          });
       }
-    } catch (err) {
-      console.error(err);
-      if (params.date === "today" && err?.toString().includes("404")) {
-        setError("NOT_ARCHIVED");
-      } else if (err?.toString().includes("404")) {
-        setError("NOT_FOUND");
-      } else {
-        setError("NETWORK_ERROR");
+    } else {
+      try {
+        if (params.date === "today") {
+          const todayData = await pb.send("/api/today/brackets", {
+            method: "GET"
+          });
+          setData(todayData);
+          posthog.capture("load_brackets");
+        } else if (!isArchive) {
+          const archiveData = await pb.collection("archive").getFirstListItem<typedArchiveResponse>(
+            pb.filter("publication_date = {:date}", {
+              date: params.date
+            }),
+            { fields: "brackets" }
+          );
+          if (archiveData.brackets !== null) {
+            setData(archiveData.brackets as unknown as BracketCityGame);
+            posthog.capture("load_archive_brackets");
+          } else {
+            setError("NOT_ARCHIVED");
+          }
+        }
+      } catch (err) {
+        console.error(err);
+        if (params.date === "today" && err?.toString().includes("404")) {
+          setError("NOT_ARCHIVED");
+        } else if (err?.toString().includes("404")) {
+          setError("NOT_FOUND");
+        } else {
+          setError("NETWORK_ERROR");
+        }
       }
     }
   }, [params.date, isArchive, params.today]);

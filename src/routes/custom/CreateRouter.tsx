@@ -9,7 +9,7 @@ const WordleCreator = lazy(() => import("./wordle/Create"));
 
 export default function CreateRouter() {
   const params = useParams();
-  const [type, setType] = useState<"crossword" | "connections" | "wordle" | null>(null);
+  const [type, setType] = useState<"crossword" | "connections" | "wordle" | "brackets" | null>(null);
   const [error, setError] = useState<PuzzleLoadErrorType | null>(null);
 
   useEffect(() => {
@@ -21,6 +21,8 @@ export default function CreateRouter() {
             setType("connections");
           } else if (res.type === "wordle") {
             setType("wordle");
+          } else if (res.type === "brackets") {
+            setType("brackets");
           } else {
             setType("crossword");
           }
