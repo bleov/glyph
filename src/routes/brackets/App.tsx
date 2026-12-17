@@ -9,6 +9,7 @@ import "@/css/Brackets.css";
 import ArchivePage from "@/Components/ArchivePage";
 import PuzzleLoadError, { type PuzzleLoadErrorType } from "@/Components/PuzzleLoadError";
 import type { CustomPuzzlesResponse } from "@/lib/pb-types";
+import { formatDate } from "date-fns";
 
 export default function App({ custom = false }: { custom?: boolean }) {
   const [data, setData] = useState<BracketCityGame | null>(null);
@@ -40,6 +41,9 @@ export default function App({ custom = false }: { custom?: boolean }) {
             }
 
             newData.shortCode = record.id.toString();
+            newData.author = `"${record.title}"`;
+            newData.completionURL = "";
+            newData.puzzleDate = formatDate(record.updated, "yyyy-MM-dd");
             setData(newData);
             posthog.capture("load_custom_brackets");
           })
