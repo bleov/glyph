@@ -6,6 +6,7 @@ import PuzzleLoadError, { type PuzzleLoadErrorType } from "@/Components/PuzzleLo
 const CrosswordCreator = lazy(() => import("./crossword/Create"));
 const ConnectionsCreator = lazy(() => import("./connections/Create"));
 const WordleCreator = lazy(() => import("./wordle/Create"));
+const BracketsCreator = lazy(() => import("./brackets/Create"));
 
 export default function CreateRouter() {
   const params = useParams();
@@ -48,5 +49,8 @@ export default function CreateRouter() {
   }
   if (type === "wordle") {
     return <WordleCreator />;
+  }
+  if (type === "brackets") {
+    return <BracketsCreator />;
   }
 }

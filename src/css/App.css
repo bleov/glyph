@@ -343,3 +343,24 @@ canvas {
     }
   }
 }
+
+code {
+  font-family: monospace !important;
+  background-color: var(--rs-btn-default-bg);
+  padding: 4px;
+  border-radius: var(--rs-radius-sm);
+  white-space: nowrap;
+}
+
+ol {
+  list-style-type: decimal;
+  padding-left: 40px;
+}
+
+h6.rs-heading {
+  font-size: 14px;
+  font-weight: normal;
+  text-transform: uppercase;
+  color: var(--rs-text-secondary);
+  text-align: left;
+}

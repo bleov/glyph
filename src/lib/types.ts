@@ -199,7 +199,7 @@ export interface BracketCityGame {
   author: string;
   status: string;
   shortCode: string;
-  review: {
+  review?: {
     log: {
       author: string;
       ts: string;
