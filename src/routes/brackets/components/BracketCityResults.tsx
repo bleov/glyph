@@ -16,6 +16,7 @@ interface BracketsResultsProps {
 export default function BracketsResults({ open, onClose, onOpenLeaderboard, data }: BracketsResultsProps) {
   const navigate = useNavigate();
   const params = useParams();
+  const customPuzzleId = params.id ? Number(params.id) : null;
 
   return (
     <Modal open={open} onClose={onClose} dialogClassName="complete-dialog" centered size="fit-content" overflow={false}>
@@ -34,7 +35,7 @@ export default function BracketsResults({ open, onClose, onOpenLeaderboard, data
             <Text display={"inline"}> {data.puzzleSolution}</Text>
           </Box>
         </VStack>
-        {/* <Rating id={data.shortCode.toString()} /> */}
+        {customPuzzleId !== null && Number.isFinite(customPuzzleId) && <Rating id={customPuzzleId} />}
         <ButtonGroup vertical block width={"100%"}>
           <Button
             onClick={() => {
@@ -47,9 +48,11 @@ export default function BracketsResults({ open, onClose, onOpenLeaderboard, data
           <Button onClick={onOpenLeaderboard} startIcon={<TrophyIcon />}>
             Leaderboard
           </Button>
-          <Button startIcon={<ExternalLinkIcon />} target="_blank" rel="" href={data.completionURL}>
-            Learn More
-          </Button>
+          {!params.id && (
+            <Button startIcon={<ExternalLinkIcon />} target="_blank" rel="" href={data.completionURL}>
+              Learn More
+            </Button>
+          )}
           {/* {pb.authStore.record && (
             <Button onClick={() => setStatsOpen(true)} startIcon={<ChartNoAxesColumnIcon />}>
               Stats
