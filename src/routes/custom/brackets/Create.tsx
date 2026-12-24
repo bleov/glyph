@@ -22,6 +22,10 @@ export default function BracketsCreator() {
   const [editingDetails, setEditingDetails] = useState<boolean>(false);
   const [details, setDetails] = useState({ title: "Untitled Puzzle", options: [] as string[] });
   const [saveStatus, setSaveStatus] = useState<"idle" | "unsaved" | "saving" | "saved" | "error">("idle");
+  const updateDetails: typeof setDetails = (nextDetails) => {
+    setDetails(nextDetails);
+    setSaveStatus("unsaved");
+  };
 
   const params = useParams();
   const dialog = useDialog();
@@ -69,10 +73,13 @@ export default function BracketsCreator() {
         .then((record) => {
           if (record.puzzle == null) {
             setRecord(record as CustomPuzzle);
+            setSaveStatus("unsaved");
           } else {
             setRecord(record as CustomPuzzle);
             setDetails({ title: record.title, options: record.public ? ["public"] : [] });
             const puzzle = record.puzzle as BracketCityGame;
+            setPuzzleText(puzzle.editorText ?? (puzzle.puzzleSolution || puzzle.initialPuzzle));
+            setSaveStatus("saved");
           }
         })
         .catch((err) => {
@@ -93,7 +100,8 @@ export default function BracketsCreator() {
     const customPuzzles = pb.collection("custom_puzzles");
     const puzzle = {
       ...DefaultPuzzle,
-      ...parsedCustomPuzzle
+      ...parsedCustomPuzzle,
+      editorText: puzzleText
     };
     const newRecord = {
       author: user.id,
@@ -114,10 +122,6 @@ export default function BracketsCreator() {
       });
   }
 
-  useEffect(() => {
-    setSaveStatus("unsaved");
-  }, [details, puzzleText]);
-
   if (error) {
     return <PuzzleLoadError errorType={error} />;
   }
@@ -130,7 +134,10 @@ export default function BracketsCreator() {
             <BracketsInstructions />
             <Input
               value={puzzleText}
-              onChange={setPuzzleText}
+              onChange={(value) => {
+                setPuzzleText(value);
+                setSaveStatus("unsaved");
+              }}
               width={"100%"}
               height={"150px"}
               resize={"none"}
@@ -176,7 +183,7 @@ export default function BracketsCreator() {
           )}
         </Text>
       </VStack>
-      <DetailsEditor open={editingDetails} setOpen={setEditingDetails} details={details} setDetails={setDetails} />
+      <DetailsEditor open={editingDetails} setOpen={setEditingDetails} details={details} setDetails={updateDetails} />
     </Box>
   );
 }

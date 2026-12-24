@@ -212,6 +212,7 @@ export interface BracketCityGame {
   };
   initialPuzzle: string;
   solutions: Record<string, string>;
+  editorText?: string;
 }
 
 export type KrillionTier = "plankton" | "schooler" | "rare" | "deepcut" | "krillion";
