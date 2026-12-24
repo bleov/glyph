@@ -6,12 +6,10 @@ export default function BracketsPreview({ puzzle }: { puzzle: BracketCityNode[] 
     if (!Array.isArray(node)) {
       const text = node.text;
       const clue = text.split("|")[0];
-      const answer = text.split("|")[1] ?? null;
 
       return (
         <Text className="puzzle-node" key={index}>
           {clue}
-          {answer ? ` (${answer})` : ""}
         </Text>
       );
     }

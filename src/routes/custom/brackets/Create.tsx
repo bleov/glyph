@@ -47,6 +47,9 @@ export default function BracketsCreator() {
   const parsedPuzzle = useMemo(() => {
     return parse(puzzleText);
   }, [puzzleText]);
+  const parsedCustomPuzzle = useMemo(() => {
+    return parseCustomPuzzle(puzzleText);
+  }, [puzzleText]);
 
   useBeforeUnload((e) => {
     if (saveStatus === "unsaved" || saveStatus === "saving" || saveStatus === "error") {
@@ -88,10 +91,9 @@ export default function BracketsCreator() {
       return;
     }
     const customPuzzles = pb.collection("custom_puzzles");
-    const parsedPuzzle = parseCustomPuzzle(puzzleText);
     const puzzle = {
       ...DefaultPuzzle,
-      ...parsedPuzzle
+      ...parsedCustomPuzzle
     };
     const newRecord = {
       author: user.id,
@@ -135,8 +137,13 @@ export default function BracketsCreator() {
               as="textarea"
               placeholder="Start with a sentence"
             />
+            <Heading level={6}>Preview</Heading>
             <Box className="brackets" width={"100%"}>
               <BracketsPreview puzzle={parsedPuzzle} />
+            </Box>
+            <Box width={"100%"}>
+              <Heading level={6}>Solution</Heading>
+              <Text size="md">{parsedCustomPuzzle.puzzleSolution}</Text>
             </Box>
           </VStack>
         </Center>
