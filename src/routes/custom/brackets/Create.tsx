@@ -36,7 +36,7 @@ export default function BracketsCreator() {
   const DefaultPuzzle: BracketCityGame = useMemo(() => {
     return {
       author: "You",
-      completionText: formatDate(new Date(), "MMMM do, yyyy:"),
+      completionText: "",
       completionURL: "",
       initialPuzzle: examplePuzzle,
       puzzleDate: formatDate(new Date(), "yyyy-MM-dd"),
@@ -97,6 +97,10 @@ export default function BracketsCreator() {
     if (!user || !pb.authStore.isValid) {
       return;
     }
+    if (Object.keys(parsedCustomPuzzle.solutions).length === 0) {
+      dialog.alert("Your puzzle must have at least one clue. Check the instructions for how to add one.");
+      return;
+    }
     const customPuzzles = pb.collection("custom_puzzles");
     const puzzle = {
       ...DefaultPuzzle,
@@ -130,7 +134,7 @@ export default function BracketsCreator() {
     <Box width={"min(100%, 800px)"} margin={"0 auto"}>
       <VStack spacing={10}>
         <Center width={"100%"}>
-          <VStack spacing={10}>
+          <VStack spacing={10} width={"100%"}>
             <BracketsInstructions />
             <Input
               value={puzzleText}
