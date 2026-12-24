@@ -9,7 +9,7 @@ import { Box, Button, ButtonToolbar, Center, Heading, Input, Text, useDialog, VS
 import DetailsEditor from "../Components/DetailsEditor";
 import PuzzleLoadError, { type PuzzleLoadErrorType } from "@/Components/PuzzleLoadError";
 import { formatDate } from "date-fns";
-import parse from "@/routes/brackets/parsePuzzle";
+import parse, { parseCustomPuzzle } from "@/routes/brackets/parsePuzzle";
 import BracketsPreview from "./Components/BracketsPreview";
 
 import "@/css/Brackets.css";
@@ -88,8 +88,10 @@ export default function BracketsCreator() {
       return;
     }
     const customPuzzles = pb.collection("custom_puzzles");
+    const parsedPuzzle = parseCustomPuzzle(puzzleText);
     const puzzle = {
-      ...DefaultPuzzle
+      ...DefaultPuzzle,
+      ...parsedPuzzle
     };
     const newRecord = {
       author: user.id,
@@ -112,7 +114,7 @@ export default function BracketsCreator() {
 
   useEffect(() => {
     setSaveStatus("unsaved");
-  }, [details]);
+  }, [details, puzzleText]);
 
   if (error) {
     return <PuzzleLoadError errorType={error} />;

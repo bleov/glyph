@@ -70,3 +70,54 @@ export default function parse(puzzle: string) {
 
   return parseGroup();
 }
+
+export function parseCustomPuzzle(puzzle: string) {
+  const nodes = parse(puzzle);
+
+  function parseGroup(group: BracketCityNode[]) {
+    let initialContent = "";
+    let clue = "";
+    let answer: string | undefined;
+    const solutions: Record<string, string> = {};
+
+    for (const node of group) {
+      if (Array.isArray(node)) {
+        const nested = parseGroup(node);
+        initialContent += nested.initial;
+        clue += nested.answer ?? nested.clue;
+        Object.assign(solutions, nested.solutions);
+      } else {
+        const separator = node.text.indexOf("|");
+        const text = separator === -1 ? node.text : node.text.slice(0, separator);
+        initialContent += text;
+        clue += text;
+        if (separator !== -1) answer = node.text.slice(separator + 1);
+      }
+    }
+
+    if (answer !== undefined && answer.length > 0) {
+      solutions[clue] = answer;
+    }
+
+    return { initial: `[${initialContent}]`, clue, answer, solutions };
+  }
+
+  let initialPuzzle = "";
+  let puzzleSolution = "";
+  const solutions: Record<string, string> = {};
+
+  for (const node of nodes) {
+    if (!Array.isArray(node)) {
+      initialPuzzle += node.text;
+      puzzleSolution += node.text;
+      continue;
+    }
+
+    const group = parseGroup(node);
+    initialPuzzle += group.initial;
+    puzzleSolution += group.answer ?? group.initial;
+    Object.assign(solutions, group.solutions);
+  }
+
+  return { initialPuzzle, puzzleSolution, solutions };
+}
