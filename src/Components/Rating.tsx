@@ -4,8 +4,11 @@ import Star from "@rsuite/icons/Star";
 import { pb } from "../main";
 import localforage from "localforage";
 import posthog from "posthog-js";
+import { useLocation } from "react-router";
 
 export default function Rating({ id }: { id: number }) {
+  const { pathname } = useLocation();
+  const isCustomPuzzle = /^\d{15}$/.test(String(id)) || /^\/custom\/[^/]+\/?$/.test(pathname);
   const [average, setAverage] = useState(0);
   const [count, setCount] = useState(0);
   const [voted, setVoted] = useState(false);
@@ -72,7 +75,8 @@ export default function Rating({ id }: { id: number }) {
       />
       {voted ? (
         <Text>
-          Today's Difficulty: <strong>{average.toFixed(1)}/5</strong> ({count} {count === 1 ? "vote" : "votes"})
+          {isCustomPuzzle ? "Difficulty:" : "Today's Difficulty:"} <strong>{average.toFixed(1)}/5</strong> ({count}{" "}
+          {count === 1 ? "vote" : "votes"})
         </Text>
       ) : (
         <Text>{descriptors[hovered]}</Text>
