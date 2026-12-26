@@ -345,7 +345,7 @@ canvas {
 }
 
 code {
-  font-family: monospace !important;
+  font-family: "Courier Prime", Courier, monospace !important;
   background-color: var(--rs-btn-default-bg);
   padding: 4px;
   border-radius: var(--rs-radius-sm);
