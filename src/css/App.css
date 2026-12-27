@@ -352,7 +352,7 @@ code {
   white-space: nowrap;
 }
 
-ol {
+.brackets-instructions ol {
   list-style-type: decimal;
   padding-left: 40px;
 }
