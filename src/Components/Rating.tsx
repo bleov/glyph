@@ -6,7 +6,7 @@ import localforage from "localforage";
 import posthog from "posthog-js";
 import { useLocation } from "react-router";
 
-export default function Rating({ id }: { id: number }) {
+export default function Rating({ id }: { id: string | number }) {
   const { pathname } = useLocation();
   const isCustomPuzzle = /^\d{15}$/.test(String(id)) || /^\/custom\/[^/]+\/?$/.test(pathname);
   const [average, setAverage] = useState(0);

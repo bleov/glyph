@@ -16,7 +16,6 @@ interface BracketsResultsProps {
 export default function BracketsResults({ open, onClose, onOpenLeaderboard, data }: BracketsResultsProps) {
   const navigate = useNavigate();
   const params = useParams();
-  const customPuzzleId = params.id ? Number(params.id) : null;
 
   return (
     <Modal open={open} onClose={onClose} dialogClassName="complete-dialog" centered size="fit-content" overflow={false}>
@@ -35,7 +34,7 @@ export default function BracketsResults({ open, onClose, onOpenLeaderboard, data
             <Text display={"inline"}> {data.puzzleSolution}</Text>
           </Box>
         </VStack>
-        {customPuzzleId !== null && Number.isFinite(customPuzzleId) && <Rating id={customPuzzleId} />}
+        <Rating id={data.shortCode} />
         <ButtonGroup vertical block width={"100%"}>
           <Button
             onClick={() => {
