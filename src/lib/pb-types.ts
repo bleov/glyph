@@ -148,7 +148,7 @@ export type ArchiveRecord<Tbrackets = unknown, Tconnections = unknown, Tcryptic 
 export type AverageRatingsRecord<Trating = unknown> = {
 	count?: number
 	id: string
-	puzzle_id?: number
+	puzzle_id: string
 	rating?: null | Trating
 }
 
@@ -343,7 +343,7 @@ export type PuzzleStatsRecord<Taverage_time = unknown, Thighest_time = unknown, 
 export type RatingsRecord = {
 	created: IsoAutoDateString
 	id: string
-	puzzle_id?: number
+	puzzle_id: string
 	rating: number
 	updated: IsoAutoDateString
 }
