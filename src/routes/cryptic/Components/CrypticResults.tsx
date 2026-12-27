@@ -28,7 +28,7 @@ export default function CrypticResults({ open, onClose, onOpenLeaderboard, data,
             {resultText}
           </Heading>
         </VStack>
-        <Rating id={data.id} />
+        <Rating id={data.puzzleId} />
         <ButtonGroup vertical block width={"100%"}>
           <Button
             onClick={() => {
