@@ -1,7 +1,24 @@
 import type { BracketCityGame } from "@/lib/types";
 import { Box, Button, Content, Footer, Header, HStack, Input, Loader, Text, useDialog, VStack } from "rsuite";
-import parse, { buildActivePuzzle, type BracketCityNode } from "../parsePuzzle";
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from "react";
+import parse, {
+  buildActivePuzzle,
+  findActiveAnswerClue,
+  normalizeBank,
+  type BracketCityBankEntry,
+  type BracketCityNode
+} from "../parsePuzzle";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type Dispatch,
+  type RefObject,
+  type SetStateAction
+} from "react";
 import localforage from "localforage";
 import posthog from "posthog-js";
 import { pb } from "@/main";
@@ -14,8 +31,8 @@ import events from "@/lib/events";
 export interface PuzzleContextType {
   activePeeks: string[];
   setActivePeeks: Dispatch<SetStateAction<string[]>>;
-  bank: string[];
-  setBank: Dispatch<SetStateAction<string[]>>;
+  bank: BracketCityBankEntry[];
+  setBank: Dispatch<SetStateAction<BracketCityBankEntry[]>>;
   hintsUsedRef: RefObject<number>;
   puzzleData: BracketCityGame;
   incorrectAnswers: number;
@@ -28,7 +45,7 @@ const PuzzleContext = createContext<PuzzleContextType | null>(null);
 
 export default function BracketCity({ data, puzzleType }: { data: BracketCityGame; puzzleType: "daily" | "archive" | "custom" }) {
   const [answer, setAnswer] = useState("");
-  const [bank, setBank] = useState<string[]>([]);
+  const [bank, setBank] = useState<BracketCityBankEntry[]>([]);
   const [lastCorrect, setLastCorrect] = useState<string | null>(null);
   const [activePeeks, setActivePeeks] = useState<string[]>([]);
   const [incorrectAnswers, setIncorrectAnswers] = useState<number>(0);
@@ -40,24 +57,14 @@ export default function BracketCity({ data, puzzleType }: { data: BracketCityGam
   const saveReadyRef = useRef(false);
   const recordIdRef = useRef<string | null>(null);
 
-  const { puzzle: activePuzzleString, highlight } = buildActivePuzzle(data.initialPuzzle, data.solutions, bank, lastCorrect);
+  const { puzzle: activePuzzleString, highlight } = buildActivePuzzle(data.initialPuzzle, bank, lastCorrect);
   const activePuzzle = parse(activePuzzleString);
 
   const complete = activePuzzle.length === 1;
 
   function checkAnswer(answer: string) {
-    const variants = getVariants(answer);
-
-    let isCorrect = false;
-    let correctAnswerClue: [string, string] | undefined;
-    for (const variant of variants) {
-      const answerClue = Object.entries(data.solutions).find(([, val]) => val.toLowerCase() === variant);
-      if (answerClue && activePuzzleString.includes(`[${answerClue[0]}]`)) {
-        correctAnswerClue = answerClue;
-        isCorrect = true;
-        break;
-      }
-    }
+    const correctAnswerClue = findActiveAnswerClue(getVariants(answer), data.solutions, activePuzzleString);
+    const isCorrect = correctAnswerClue !== undefined;
     events.capture(isCorrect ? "brackets_guess_correct" : "brackets_guess_incorrect", {
       puzzleId: data.shortCode
     });
@@ -70,7 +77,7 @@ export default function BracketCity({ data, puzzleType }: { data: BracketCityGam
 
     if (isCorrect) {
       setIncorrectBannerShown(false);
-      setBank((prev) => [...prev, correctAnswerClue![1].toLowerCase()]);
+      setBank((prev) => [...prev, { clue: correctAnswerClue![0], solution: correctAnswerClue![1] }]);
       setLastCorrect(correctAnswerClue![0]);
       setAnswer("");
     } else {
@@ -142,7 +149,7 @@ export default function BracketCity({ data, puzzleType }: { data: BracketCityGam
             if (saved) {
               setActivePeeks(saved.activePeeks);
               hintsUsedRef.current = saved.hintsUsed;
-              setBank(saved.bank);
+              setBank(normalizeBank(saved.bank, data.initialPuzzle, data.solutions));
               setIncorrectAnswers(saved.incorrectAnswers);
               setLastCorrect(saved.lastCorrect ?? null);
             }
@@ -165,7 +172,7 @@ export default function BracketCity({ data, puzzleType }: { data: BracketCityGam
           setLoading(false);
         }, 50);
       });
-  }, [data.shortCode]);
+  }, [data.shortCode, data.initialPuzzle, data.solutions]);
 
   useEffect(() => {
     if (!saveReadyRef.current || loading) return;
@@ -264,12 +271,7 @@ export default function BracketCity({ data, puzzleType }: { data: BracketCityGam
         {incorrectBannerShown && <Box className="incorrect-modal">Incorrect!</Box>}
         {bank.length > 0 && <Text className="bank-label">Answer Bank: </Text>}
         <VStack className="bank">
-          {bank.toReversed().map((item) => {
-            const clueObject = Object.entries(data.solutions).find(([, val]) => val.toLowerCase() === item);
-
-            if (!clueObject) return null;
-            const [clue, solution] = clueObject;
-
+          {bank.toReversed().map(({ clue, solution }) => {
             return (
               <Box className="bank-item" key={clue + solution}>
                 <HStack>
@@ -348,7 +350,7 @@ function Puzzle({ puzzle }: { puzzle: BracketCityNode[] }) {
 
           if (!(await dialog.confirm("You sure you want to reveal this answer?", { title: "Reveal Word?" }))) return;
           events.capture("brackets_reveal", { puzzleId: puzzleData.shortCode, clue: value });
-          setBank([...bank, solution.toLowerCase()]);
+          setBank([...bank, { clue: value, solution }]);
 
           setLastCorrect(clue);
 
