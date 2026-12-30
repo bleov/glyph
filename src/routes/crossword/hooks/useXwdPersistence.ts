@@ -7,6 +7,7 @@ import { fireworks } from "@/lib/confetti";
 import { pb } from "@/main";
 import { useCrosswordContext } from "../Components/CrosswordContext";
 import { saveLocalPuzzleData } from "../storage";
+import events from "@/lib/events";
 
 export function useXwdPersistence() {
   const {
@@ -131,10 +132,12 @@ export function useXwdPersistence() {
       incorrectShown.current = false;
       posthog.capture("completed_puzzle", { puzzle: data.id, puzzleDate: data.publicationDate, time: timeRef.current, autoCheck });
       setComplete(true);
-      saveLocalPuzzleData(data.id, "complete", true).then(() => {
-        cloudSave();
-        submitScore();
-      }).catch(console.error);
+      saveLocalPuzzleData(data.id, "complete", true)
+        .then(() => {
+          cloudSave();
+          submitScore();
+        })
+        .catch(console.error);
       if (document.fullscreenElement) {
         document.exitFullscreen();
       }
@@ -143,6 +146,7 @@ export function useXwdPersistence() {
       toast("Not quite...", 2500);
       incorrectShown.current = true;
       posthog.capture("incorrect_solution", { puzzle: data.id, puddleDate: data.publicationDate, time: timeRef.current, autoCheck });
+      events.capture("xwd_incorrect_solution", { puzzleId: data.id, time: timeRef.current[0] * 60 + timeRef.current[1], autoCheck });
     }
     wasReadOnly.current = readOnly;
   }, [

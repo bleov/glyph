@@ -8,6 +8,7 @@ import posthog from "posthog-js";
 import type { CustomPuzzlesResponse, ShapesRecord } from "@/lib/pb-types";
 import ArchivePage from "@/Components/ArchivePage";
 import PuzzleLoadError, { type PuzzleLoadErrorType } from "@/Components/PuzzleLoadError";
+import events from "@/lib/events";
 
 export default function App({ custom = false }: { custom?: boolean }) {
   const [data, setData] = useState<WordleGame | null>(null);
@@ -62,6 +63,7 @@ export default function App({ custom = false }: { custom?: boolean }) {
           });
           setData(todayData);
           posthog.capture("load_wordle");
+          events.capture("open_daily_puzzle", { puzzleId: todayData.id, type: "wordle" });
         } else if (!isArchive) {
           const archiveData = await pb
             .collection("archive")
@@ -69,6 +71,7 @@ export default function App({ custom = false }: { custom?: boolean }) {
           if (archiveData.wordle !== null) {
             setData(archiveData.wordle as WordleGame);
             posthog.capture("load_archive_wordle");
+            events.capture("open_archive_puzzle", { puzzleId: archiveData.wordle.id, type: "wordle" });
           } else {
             setError("NOT_ARCHIVED");
           }
@@ -100,5 +103,9 @@ export default function App({ custom = false }: { custom?: boolean }) {
     return <Content className="connections">{<ArchivePage type="wordle" />}</Content>;
   }
 
-  return <Content className="wordle">{data ? <Wordle data={data} /> : <Loader center />}</Content>;
+  return (
+    <Content className="wordle">
+      {data ? <Wordle data={data} puzzleType={custom ? "custom" : params.date === "today" ? "daily" : "archive"} /> : <Loader center />}
+    </Content>
+  );
 }

@@ -12,10 +12,6 @@ export default function FinishScreen() {
   const celebrationsToSubmit = useRef(0);
 
   useEffect(() => {
-    posthog.capture("year-in-review-complete");
-  }, []);
-
-  useEffect(() => {
     const interval = setInterval(() => {
       if (celebrationsToSubmit.current > 0) {
         pb.collection("celebrations").create({

@@ -68,10 +68,16 @@ function Main() {
     if (user && !userRefreshedRef.current) {
       pb.collection("users")
         .authRefresh()
-        .then(() => {
+        .then((newUser) => {
           console.log("Refreshed auth store");
           setUser(pb.authStore.record);
           userRefreshedRef.current = true;
+
+          if (newUser) {
+            posthog.identify(newUser.record.id, {
+              username: newUser.record.username
+            });
+          }
         })
         .catch((err) => {
           if (err.status === 401) {

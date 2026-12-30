@@ -68,10 +68,8 @@ export default function YearInReview() {
     try {
       const loadedData = await pb.send("/api/year-in-review", { method: "GET" });
       setData(loadedData);
-      posthog.capture("year-in-review-loaded");
     } catch (err) {
       console.error(err);
-      posthog.capture("year-in-review-load-failed");
       return;
     } finally {
       setLoading(false);

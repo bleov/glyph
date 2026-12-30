@@ -9,6 +9,7 @@ import usePersistence from "@/lib/usePersistence";
 import { getVariants } from "../data/variants";
 import BracketsResults from "./BracketCityResults";
 import BracketCityLeaderboard from "./BracketCityLeaderboard";
+import events from "@/lib/events";
 
 export interface PuzzleContextType {
   activePeeks: string[];
@@ -25,7 +26,7 @@ export interface PuzzleContextType {
 
 const PuzzleContext = createContext<PuzzleContextType | null>(null);
 
-export default function BracketCity({ data }: { data: BracketCityGame }) {
+export default function BracketCity({ data, puzzleType }: { data: BracketCityGame; puzzleType: "daily" | "archive" | "custom" }) {
   const [answer, setAnswer] = useState("");
   const [bank, setBank] = useState<string[]>([]);
   const [lastCorrect, setLastCorrect] = useState<string | null>(null);
@@ -57,6 +58,9 @@ export default function BracketCity({ data }: { data: BracketCityGame }) {
         break;
       }
     }
+    events.capture(isCorrect ? "brackets_guess_correct" : "brackets_guess_incorrect", {
+      puzzleId: data.shortCode
+    });
 
     const incorrect = () => {
       setIncorrectAnswers((prev) => prev + 1);
@@ -119,9 +123,14 @@ export default function BracketCity({ data }: { data: BracketCityGame }) {
       hint_count: save.hintsUsed,
       incorrect_count: save.incorrectAnswers
     };
-    void leaderboard.create(record).catch(() => {});
+    void leaderboard
+      .create(record)
+      .then(() => {
+        events.capture("brackets_submitted", { puzzleId: data.shortCode, puzzleType });
+      })
+      .catch(() => {});
     posthog.capture("brackets_leaderboard_submit");
-  }, [data.shortCode, data.puzzleDate, save]);
+  }, [data.shortCode, data.puzzleDate, puzzleType, save]);
 
   useEffect(() => {
     cloudLoad()
@@ -176,6 +185,12 @@ export default function BracketCity({ data }: { data: BracketCityGame }) {
       posthog.capture("brackets_complete", { puzzleId: data.shortCode });
     }
   }, [complete, submitScore, data.shortCode]);
+
+  useEffect(() => {
+    if (complete && saveReadyRef.current) {
+      events.capture("brackets_completed", { puzzleId: data.shortCode, puzzleType });
+    }
+  }, [complete, data.shortCode, puzzleType]);
 
   if (loading) {
     return <Loader center />;
@@ -326,11 +341,13 @@ function Puzzle({ puzzle }: { puzzle: BracketCityNode[] }) {
           if (!activePeeks.includes(value)) {
             if (!(await dialog.confirm("You sure you want to peek at the first letter of this answer?", { title: "Peek?" }))) return;
 
+            events.capture("brackets_peek", { puzzleId: puzzleData.shortCode, clue: value });
             setActivePeeks([...activePeeks, value]);
             return;
           }
 
           if (!(await dialog.confirm("You sure you want to reveal this answer?", { title: "Reveal Word?" }))) return;
+          events.capture("brackets_reveal", { puzzleId: puzzleData.shortCode, clue: value });
           setBank([...bank, solution.toLowerCase()]);
 
           setLastCorrect(clue);

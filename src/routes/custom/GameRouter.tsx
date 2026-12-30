@@ -2,6 +2,7 @@ import { pb } from "@/main";
 import { lazy, useEffect, useState } from "react";
 import { useParams } from "react-router";
 import PuzzleLoadError, { type PuzzleLoadErrorType } from "@/Components/PuzzleLoadError";
+import events from "@/lib/events";
 
 const ConnectionsApp = lazy(() => import("../connections/App"));
 const CrosswordApp = lazy(() => import("../crossword/App"));
@@ -16,7 +17,7 @@ export default function GameRouter() {
   useEffect(() => {
     if (params.id) {
       pb.collection("custom_puzzles")
-        .getOne(params.id, { fields: "type" })
+        .getOne(params.id, { fields: "type,id" })
         .then((res) => {
           if (res.type === "connections") {
             setType("connections");
@@ -27,6 +28,7 @@ export default function GameRouter() {
           } else {
             setType("crossword");
           }
+          events.capture("open_custom_puzzle", { type: res.type, puzzleId: parseInt(res.id) });
         })
         .catch((err) => {
           console.error(err);

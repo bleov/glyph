@@ -7,6 +7,7 @@ import { useParams } from "react-router";
 import posthog from "posthog-js";
 import ArchivePage from "@/Components/ArchivePage";
 import PuzzleLoadError, { type PuzzleLoadErrorType } from "@/Components/PuzzleLoadError";
+import events from "@/lib/events";
 
 export default function App({ custom = false }: { custom?: boolean }) {
   const [data, setData] = useState<ConnectionsGame | null>(null);
@@ -52,6 +53,7 @@ export default function App({ custom = false }: { custom?: boolean }) {
           });
           setData(todayData);
           posthog.capture("load_connections");
+          events.capture("open_daily_puzzle", { puzzleId: todayData.id, type: "connections" });
         } else if (!isArchive) {
           const archiveData = await pb
             .collection("archive")
@@ -59,6 +61,7 @@ export default function App({ custom = false }: { custom?: boolean }) {
           if (archiveData.connections !== null) {
             setData(archiveData.connections as ConnectionsGame);
             posthog.capture("load_archive_connections");
+            events.capture("open_archive_puzzle", { puzzleId: (archiveData.connections as ConnectionsGame).id, type: "connections" });
           } else {
             setError("NOT_ARCHIVED");
           }
@@ -94,5 +97,9 @@ export default function App({ custom = false }: { custom?: boolean }) {
     );
   }
 
-  return <Content className="connections">{data ? <Connections data={data} /> : <Loader center />}</Content>;
+  return (
+    <Content className="connections">
+      {data ? <Connections data={data} puzzleType={custom ? "custom" : params.date === "today" ? "daily" : "archive"} /> : <Loader center />}
+    </Content>
+  );
 }

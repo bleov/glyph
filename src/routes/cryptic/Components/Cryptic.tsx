@@ -13,8 +13,9 @@ import usePersistence from "@/lib/usePersistence";
 import CrypticResults from "./CrypticResults";
 import CrypticLeaderboard from "./CrypticLeaderboard";
 import positiveWords from "../data/positive_words.json";
+import events from "@/lib/events";
 
-export default function Cryptic({ data }: { data: CrypticGame }) {
+export default function Cryptic({ data, puzzleType }: { data: CrypticGame; puzzleType: "daily" | "archive" }) {
   const length = Object.keys(data.puzzlePieces).length;
   const positiveWord = positiveWords.find((w) => w.toLowerCase() === data.answer.toLowerCase());
 
@@ -30,6 +31,7 @@ export default function Cryptic({ data }: { data: CrypticGame }) {
   const [resultText, setResultText] = useState<string>(positiveWord ? positiveWord + "!" : "Well done!");
   const [complete, setComplete] = useState(false);
   const saveReadyRef = useRef(false);
+  const hydratedRef = useRef(false);
   const recordIdRef = useRef<string | null>(null);
 
   const save = {
@@ -58,20 +60,23 @@ export default function Cryptic({ data }: { data: CrypticGame }) {
     if (revealedCount >= data.letterRevealOrder.length) {
       return;
     }
+    const letterIndex = data.letterRevealOrder[revealedCount];
+    events.capture("cryptic_hint_used", { puzzleId: data.puzzleId, hintType: "letter" });
     setRevealed((prev) => {
       const newRevealed = [...prev];
-      newRevealed[data.letterRevealOrder[revealedCount]] = true;
+      newRevealed[letterIndex] = true;
       return newRevealed;
     });
     setEntry((prev) => {
       const newEntry = [...prev];
-      newEntry[data.letterRevealOrder[revealedCount]] = data.puzzlePieces[data.letterRevealOrder[revealedCount]].answer;
+      newEntry[letterIndex] = data.puzzlePieces[letterIndex].answer;
       return newEntry;
     });
     setHints((prev) => [...prev, "letter"]);
   }
 
   function showHint(type: string) {
+    events.capture("cryptic_hint_used", { puzzleId: data.puzzleId, hintType: type });
     if (!hints.includes(type)) setHints((prev) => [...prev, type]);
     setHintDialogType(type);
     setHintDialogOpen(true);
@@ -87,6 +92,7 @@ export default function Cryptic({ data }: { data: CrypticGame }) {
       }
       setModalState("results");
     } else {
+      events.capture("cryptic_guess_incorrect", { puzzleId: data.puzzleId, guess: entry.join("") });
       setShaking(true);
       setTimeout(() => {
         setShaking(false);
@@ -107,9 +113,17 @@ export default function Cryptic({ data }: { data: CrypticGame }) {
       hint_count: hints.length,
       hint_order: hints
     };
-    void leaderboard.create(record).catch(() => {});
+    void leaderboard
+      .create(record)
+      .then(() => {
+        events.capture("cryptic_submitted", {
+          puzzleId: data.puzzleId,
+          puzzleType
+        });
+      })
+      .catch(() => {});
     posthog.capture("cryptic_leaderboard_submit");
-  }, [data.puzzleId, data.date, hints]);
+  }, [data.puzzleId, data.date, hints, puzzleType]);
 
   useEffect(() => {
     if (!saveReadyRef.current) return;
@@ -131,15 +145,18 @@ export default function Cryptic({ data }: { data: CrypticGame }) {
             }
             setTimeout(() => {
               saveReadyRef.current = true;
+              hydratedRef.current = true;
               setLoading(false);
             }, 50);
           })
           .catch(() => {
+            hydratedRef.current = true;
             setLoading(false);
           });
       })
       .catch((err) => {
         console.error(err);
+        hydratedRef.current = true;
         setLoading(false);
       });
   }, [data.puzzleId]);
@@ -157,6 +174,12 @@ export default function Cryptic({ data }: { data: CrypticGame }) {
       posthog.capture("cryptic_complete", { puzzleId: data.puzzleId });
     }
   }, [complete, submitScore, data.puzzleId]);
+
+  useEffect(() => {
+    if (complete && hydratedRef.current) {
+      events.capture("cryptic_completed", { puzzleId: data.puzzleId, puzzleType });
+    }
+  }, [complete, data.puzzleId, puzzleType]);
 
   if (loading) {
     return <Loader center />;

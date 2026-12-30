@@ -10,6 +10,7 @@ import ArchivePage from "@/Components/ArchivePage";
 import PuzzleLoadError, { type PuzzleLoadErrorType } from "@/Components/PuzzleLoadError";
 import type { CustomPuzzlesResponse } from "@/lib/pb-types";
 import { formatDate } from "date-fns";
+import events from "@/lib/events";
 
 export default function App({ custom = false }: { custom?: boolean }) {
   const [data, setData] = useState<BracketCityGame | null>(null);
@@ -60,6 +61,7 @@ export default function App({ custom = false }: { custom?: boolean }) {
           });
           setData(todayData);
           posthog.capture("load_brackets");
+          events.capture("open_daily_puzzle", { puzzleId: todayData.shortCode, type: "brackets" });
         } else if (!isArchive) {
           const archiveData = await pb.collection("archive").getFirstListItem<typedArchiveResponse>(
             pb.filter("publication_date = {:date}", {
@@ -70,6 +72,7 @@ export default function App({ custom = false }: { custom?: boolean }) {
           if (archiveData.brackets !== null) {
             setData(archiveData.brackets as unknown as BracketCityGame);
             posthog.capture("load_archive_brackets");
+            events.capture("open_archive_puzzle", { puzzleId: archiveData.brackets?.shortCode, type: "brackets" });
           } else {
             setError("NOT_ARCHIVED");
           }
@@ -103,7 +106,7 @@ export default function App({ custom = false }: { custom?: boolean }) {
 
   return (
     <Container className="brackets" fontFamily={"monospace"}>
-      {data ? <BracketCity data={data} /> : <Loader center />}
+      {data ? <BracketCity data={data} puzzleType={custom ? "custom" : params.date === "today" ? "daily" : "archive"} /> : <Loader center />}
     </Container>
   );
 }

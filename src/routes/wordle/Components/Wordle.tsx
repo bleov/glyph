@@ -12,11 +12,12 @@ import "@/css/Wordle.css";
 import usePersistence from "@/lib/usePersistence";
 import WordleResults from "./WordleResults";
 import WordleLeaderboard from "./WordleLeaderboard";
+import events from "@/lib/events";
 
 export const DEFAULT_ROWS = 6;
 export const DEFAULT_COLUMNS = 5;
 
-export default function Wordle({ data }: { data: WordleGame }) {
+export default function Wordle({ data, puzzleType }: { data: WordleGame; puzzleType: "daily" | "archive" | "custom" }) {
   const ALLOWED_LETTERS = "abcdefghijklmnopqrstuvwxyz".split("");
   const END_MESSAGES = ["Genius", "Magnificent", "Impressive", "Splendid", "Great", "Phew"];
 
@@ -111,8 +112,10 @@ export default function Wordle({ data }: { data: WordleGame }) {
     }
     if (word.length > 1 && !wordList.current.includes(word)) {
       toast("Not in word list");
+      events.capture("wordle_guess_invalid", { puzzleId: data.id, guess: word });
       return;
     }
+    events.capture(word === answer ? "wordle_guess_correct" : "wordle_guess_incorrect", { puzzleId: data.id });
     setChecking(true);
     setCompleteRows([...completeRows, currentRow]);
     setTimeout(() => {
@@ -223,9 +226,14 @@ export default function Wordle({ data }: { data: WordleGame }) {
       guesses: save.completeRows.length,
       state: save
     };
-    void leaderboard.create(record).catch(() => {});
+    void leaderboard
+      .create(record)
+      .then(() => {
+        events.capture("wordle_submitted", { puzzleId: data.id, puzzleType });
+      })
+      .catch(() => {});
     posthog.capture("wordle_leaderboard_submit");
-  }, [data.id, data.print_date, save]);
+  }, [data.id, data.print_date, puzzleType, save]);
 
   useEffect(() => {
     cloudLoad()
@@ -277,6 +285,12 @@ export default function Wordle({ data }: { data: WordleGame }) {
       posthog.capture("wordle_complete", { puzzleId: data.id });
     }
   }, [complete, submitScore, data.id]);
+
+  useEffect(() => {
+    if (complete && saveReadyRef.current) {
+      events.capture("wordle_completed", { puzzleId: data.id, puzzleType });
+    }
+  }, [complete, data.id, puzzleType]);
 
   if (loading) {
     return <Loader center />;

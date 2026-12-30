@@ -1,4 +1,5 @@
 import Nudge from "@/Components/Nudge";
+import events from "@/lib/events";
 import type { CustomPuzzleData } from "@/lib/types";
 import { pb } from "@/main";
 import { Menu, MenuItem } from "@szhsin/react-menu";
@@ -108,6 +109,7 @@ function CreateCard() {
       })
       .then((record) => {
         setCreateLoading(false);
+        events.capture("create_custom_puzzle", { type, puzzleId: parseInt(record.id) });
         navigate(`/custom/${record.id}/edit`);
       })
       .catch((err) => {
@@ -187,6 +189,7 @@ function EditToolbar({ data }: { data: CustomPuzzleData }) {
         onClick={async () => {
           if (await dialog.confirm(`"${data.title}" will be permanently deleted.`, { title: "Are you sure?" })) {
             posthog.capture("delete_custom_puzzle", { puzzleId: data.id });
+            events.capture("delete_custom_puzzle", { puzzleId: parseInt(data.id) });
             pb.collection("custom_puzzles")
               .delete(data.id)
               .then(() => {
