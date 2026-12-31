@@ -21,6 +21,7 @@ import CreateRouter from "./routes/custom/CreateRouter.tsx";
 import GameRouter from "./routes/custom/GameRouter.tsx";
 import NotFound from "./routes/404/NotFound.tsx";
 import AppError from "./Components/AppError.tsx";
+import HeartbeatProvider from "./Components/HeartbeatProvider.tsx";
 
 const Index = lazy(() => import("./Index.tsx"));
 const CustomPage = lazy(() => import("./routes/custom/CustomPage.tsx"));
@@ -91,43 +92,45 @@ function Main() {
   return (
     <GlobalState.Provider value={globalState}>
       <BrowserRouter>
-        <Suspense fallback={null}>
-          <Routes>
-            <Route path="/" element={<Index />} />
+        <HeartbeatProvider>
+          <Suspense fallback={null}>
+            <Routes>
+              <Route path="/" element={<Index />} />
 
-            <Route path="/mini" element={<Navigate to="/mini/today" replace />} />
-            <Route path="/mini/:date" element={<CrosswordApp type={"mini"} />} />
-            <Route path="/daily" element={<Navigate to="/daily/today" replace />} />
-            <Route path="/daily/:date" element={<CrosswordApp type={"daily"} />} />
-            <Route path="/midi" element={<Navigate to="/midi/today" replace />} />
-            <Route path="/midi/:date" element={<CrosswordApp type={"midi"} />} />
+              <Route path="/mini" element={<Navigate to="/mini/today" replace />} />
+              <Route path="/mini/:date" element={<CrosswordApp type={"mini"} />} />
+              <Route path="/daily" element={<Navigate to="/daily/today" replace />} />
+              <Route path="/daily/:date" element={<CrosswordApp type={"daily"} />} />
+              <Route path="/midi" element={<Navigate to="/midi/today" replace />} />
+              <Route path="/midi/:date" element={<CrosswordApp type={"midi"} />} />
 
-            <Route path="/cascades" element={<Cascades />} />
+              <Route path="/cascades" element={<Cascades />} />
 
-            <Route path="/custom" element={<CustomPage />} />
-            <Route path="/custom/:id/edit" element={<CreateRouter />}></Route>
-            <Route path="/custom/:id" element={<GameRouter />}></Route>
+              <Route path="/custom" element={<CustomPage />} />
+              <Route path="/custom/:id/edit" element={<CreateRouter />}></Route>
+              <Route path="/custom/:id" element={<GameRouter />}></Route>
 
-            <Route path="/connections" element={<Navigate to="/connections/today" replace />} />
-            <Route path="/connections/:date" element={<ConnectionsApp />} />
+              <Route path="/connections" element={<Navigate to="/connections/today" replace />} />
+              <Route path="/connections/:date" element={<ConnectionsApp />} />
 
-            <Route path="/wordle" element={<Navigate to="/wordle/today" replace />} />
-            <Route path="/wordle/:date" element={<WordleApp />} />
+              <Route path="/wordle" element={<Navigate to="/wordle/today" replace />} />
+              <Route path="/wordle/:date" element={<WordleApp />} />
 
-            <Route path="/strands" element={<Navigate to="/strands/today" replace />} />
-            <Route path="/strands/:date" element={<StrandsApp />} />
+              <Route path="/strands" element={<Navigate to="/strands/today" replace />} />
+              <Route path="/strands/:date" element={<StrandsApp />} />
 
-            <Route path="/cryptic" element={<Navigate to="/cryptic/today" replace />} />
-            <Route path="/cryptic/:date" element={<CrypticApp />} />
+              <Route path="/cryptic" element={<Navigate to="/cryptic/today" replace />} />
+              <Route path="/cryptic/:date" element={<CrypticApp />} />
 
-            <Route path="/brackets" element={<Navigate to="/brackets/today" replace />} />
-            <Route path="/brackets/:date" element={<BracketCityApp />} />
+              <Route path="/brackets" element={<Navigate to="/brackets/today" replace />} />
+              <Route path="/brackets/:date" element={<BracketCityApp />} />
 
-            <Route path="/year-in-review" element={<YearInReview />} />
+              <Route path="/year-in-review" element={<YearInReview />} />
 
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </Suspense>
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
+        </HeartbeatProvider>
       </BrowserRouter>
     </GlobalState.Provider>
   );
