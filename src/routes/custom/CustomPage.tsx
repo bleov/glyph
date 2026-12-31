@@ -61,6 +61,12 @@ const sortOrders = {
   Ascending: "+"
 };
 
+type CustomTab = "connections" | "crossword" | "user" | "wordle" | "brackets";
+
+function isCustomTab(value: string | null): value is CustomTab {
+  return value === "connections" || value === "crossword" || value === "user" || value === "wordle" || value === "brackets";
+}
+
 const puzzleNames: Record<string, string> = {
   mini: "Crossword",
   midi: "Crossword",
@@ -444,9 +450,9 @@ function PuzzleGrid({ type, active }: { type: string; active: boolean }) {
 }
 
 export default function CustomPage() {
-  const [activeTab, setActiveTab] = useState(() => {
+  const [activeTab, setActiveTab] = useState<CustomTab>(() => {
     const savedTab = sessionStorage.getItem("custom-active-tab");
-    if (savedTab === "user" || savedTab === "crossword" || savedTab === "connections" || savedTab === "wordle") {
+    if (isCustomTab(savedTab)) {
       return savedTab;
     }
     return "crossword";
@@ -467,7 +473,14 @@ export default function CustomPage() {
         </Heading>
       </HStack>
       <Panel bordered width={"100%"} height={"70vh"} className="custom-puzzles-container">
-        <Tabs activeKey={activeTab} onSelect={(e) => setActiveTab(e as string)}>
+        <Tabs
+          activeKey={activeTab}
+          onSelect={(eventKey) => {
+            if (typeof eventKey === "string" && isCustomTab(eventKey)) {
+              setActiveTab(eventKey);
+            }
+          }}
+        >
           <Tab title="My Puzzles" eventKey="user" icon={<UserIcon />}>
             <PuzzleGrid type="user" active={activeTab === "user"} />
           </Tab>
