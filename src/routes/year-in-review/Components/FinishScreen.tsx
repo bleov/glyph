@@ -1,46 +1,11 @@
 import { fireworks, realistic, stars } from "@/lib/confetti";
-import { pb } from "@/main";
 import { HeartIcon, PartyPopperIcon } from "lucide-react";
-import posthog from "posthog-js";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Button, Text, VStack } from "rsuite";
 
 export default function FinishScreen() {
   const lastConfettiFn = useRef(0);
   const [celebrations, setCelebrations] = useState(0);
-  const [globalCelebrations, setGlobalCelebrations] = useState(0);
-  const celebrationsToSubmit = useRef(0);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      if (celebrationsToSubmit.current > 0) {
-        pb.collection("celebrations").create({
-          count: celebrationsToSubmit.current
-        });
-        celebrationsToSubmit.current = 0;
-      }
-
-      pb.collection("celebration_stats")
-        .getOne("total")
-        .then((record) => {
-          if (record.value) {
-            setGlobalCelebrations(record.value as number);
-          }
-        });
-    }, 5_000);
-
-    return () => clearInterval(interval);
-  }, []);
-
-  useEffect(() => {
-    pb.collection("celebration_stats")
-      .getOne("total")
-      .then((record) => {
-        if (record.value) {
-          setGlobalCelebrations(record.value as number);
-        }
-      });
-  }, []);
 
   return (
     <VStack spacing={16} align={"center"}>
@@ -57,8 +22,7 @@ export default function FinishScreen() {
         </Text>
         {celebrations > 10 && (
           <Text size={"md"}>
-            You've celebrated <strong>{celebrations.toLocaleString()}</strong> times! (
-            <strong>{globalCelebrations.toLocaleString()}</strong> globally)
+            You've celebrated <strong>{celebrations.toLocaleString()}</strong> times!
           </Text>
         )}
       </VStack>
@@ -77,8 +41,6 @@ export default function FinishScreen() {
           nextConfettiFn();
           lastConfettiFn.current++;
           setCelebrations((prev) => prev + 1);
-          setGlobalCelebrations((prev) => prev + 1);
-          celebrationsToSubmit.current++;
         }}
       >
         Celebrate
