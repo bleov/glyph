@@ -1,6 +1,8 @@
 import Nudge from "@/Components/Nudge";
+import events from "@/lib/events";
 import type { CustomPuzzleData } from "@/lib/types";
 import { pb } from "@/main";
+import { Menu, MenuItem } from "@szhsin/react-menu";
 import Fuse from "fuse.js";
 import {
   ArrowLeftIcon,
@@ -59,6 +61,15 @@ const sortOrders = {
   Ascending: "+"
 };
 
+const puzzleNames: Record<string, string> = {
+  mini: "Crossword",
+  midi: "Crossword",
+  daily: "Crossword",
+  connections: "Connections",
+  wordle: "Wordle",
+  brackets: "Bracket City"
+};
+
 function getStoredSortValue(type: string, sortValues: Record<string, string>) {
   const savedSortValue = sessionStorage.getItem(`custom-sort-value-${type}`);
   return savedSortValue && Object.values(sortValues).includes(savedSortValue)
@@ -89,7 +100,7 @@ function CreateCard() {
     pb.collection("custom_puzzles")
       .create({
         id: idDigits,
-        title: "Untitled Puzzle",
+        title: `Untitled ${puzzleNames[type] ?? "Puzzle"}`,
         author: pb.authStore.record?.id,
         puzzle: null,
         public: false,
@@ -98,6 +109,7 @@ function CreateCard() {
       })
       .then((record) => {
         setCreateLoading(false);
+        events.capture("create_custom_puzzle", { type, puzzleId: parseInt(record.id) });
         navigate(`/custom/${record.id}/edit`);
       })
       .catch((err) => {
@@ -126,17 +138,20 @@ function CreateCard() {
 
   return (
     <Card bordered height={"100%"} className="puzzle-card">
-      <ButtonGroup vertical>
-        <Button startIcon={<PlusIcon />} textAlign={"left"} onClick={() => createPuzzle("mini")} loading={createLoading}>
-          Crossword
-        </Button>
-        <Button startIcon={<PlusIcon />} textAlign={"left"} onClick={() => createPuzzle("connections")} loading={createLoading}>
-          Connections
-        </Button>
-        <Button startIcon={<PlusIcon />} textAlign={"left"} onClick={() => createPuzzle("wordle")} loading={createLoading}>
-          Wordle
-        </Button>
-      </ButtonGroup>
+      <Menu
+        portal
+        transition
+        menuButton={
+          <Button block startIcon={<PlusIcon />}>
+            New Puzzle
+          </Button>
+        }
+      >
+        <MenuItem onClick={() => createPuzzle("mini")}>Crossword</MenuItem>
+        <MenuItem onClick={() => createPuzzle("connections")}>Connections</MenuItem>
+        <MenuItem onClick={() => createPuzzle("wordle")}>Wordle</MenuItem>
+        <MenuItem onClick={() => createPuzzle("brackets")}>Bracket City</MenuItem>
+      </Menu>
     </Card>
   );
 }
@@ -174,6 +189,7 @@ function EditToolbar({ data }: { data: CustomPuzzleData }) {
         onClick={async () => {
           if (await dialog.confirm(`"${data.title}" will be permanently deleted.`, { title: "Are you sure?" })) {
             posthog.capture("delete_custom_puzzle", { puzzleId: data.id });
+            events.capture("delete_custom_puzzle", { puzzleId: parseInt(data.id) });
             pb.collection("custom_puzzles")
               .delete(data.id)
               .then(() => {
@@ -471,6 +487,13 @@ export default function CustomPage() {
           </Tab>
           <Tab title="Wordle" eventKey="wordle" icon={<Image src="/icons/wordle/favicon.svg" width={16} height={16} draggable={false} />}>
             <PuzzleGrid type="wordle" active={activeTab === "wordle"} />
+          </Tab>
+          <Tab
+            title="Bracket City"
+            eventKey="brackets"
+            icon={<Image src="/icons/brackets/favicon.svg" width={16} height={16} draggable={false} />}
+          >
+            <PuzzleGrid type="brackets" active={activeTab === "brackets"} />
           </Tab>
         </Tabs>
       </Panel>

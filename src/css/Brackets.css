@@ -1,4 +1,4 @@
-#root:has(.brackets) {
+#root:has(section.brackets) {
   margin-inline: 0;
   width: 100%;
   height: 100vh;
@@ -133,4 +133,10 @@
     padding-block: 16px;
     margin-block-end: 16px;
   }
+}
+
+.brackets-instructions li,
+.brackets-instructions code {
+  user-select: text !important;
+  -webkit-user-select: text !important;
 }

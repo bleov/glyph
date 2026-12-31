@@ -10,6 +10,7 @@ import usePersistence from "@/lib/usePersistence";
 import ConnectionsResults from "./ConnectionsResults";
 import ConnectionsLeaderboard from "./ConnectionsLeaderboard";
 import posthog from "posthog-js";
+import events from "@/lib/events";
 
 export interface ConnectionsContextType {
   selectedCards: number[];
@@ -35,6 +36,7 @@ export interface ConnectionsContextType {
 
 interface ConnectionsProps {
   data: ConnectionsGame;
+  puzzleType: "daily" | "archive" | "custom";
 }
 
 export const ConnectionsContext = createContext<ConnectionsContextType | undefined>(undefined);
@@ -47,7 +49,7 @@ function splitRows(arr: any[]): any[][] {
   return rows;
 }
 
-export default function Connections({ data }: ConnectionsProps) {
+export default function Connections({ data, puzzleType }: ConnectionsProps) {
   const [loading, setLoading] = useState(true);
   const [selectedCards, setSelectedCards] = useState<number[]>([]);
   const [guesses, setGuesses] = useState<number[][]>([]);
@@ -169,13 +171,22 @@ export default function Connections({ data }: ConnectionsProps) {
             order,
             guesses: saveRef.current.guesses
           })
+          .then(() => {
+            events.capture("connections_submitted", { puzzleId: data.id, puzzleType });
+          })
           .catch(console.error);
         posthog.capture("connections_leaderboard_submit");
       }
     }
 
     posthog.capture("connections_complete", { puzzleId: data.id });
-  }, [complete, data.id, data.print_date]);
+  }, [complete, data.id, data.print_date, puzzleType]);
+
+  useEffect(() => {
+    if (complete && saveReadyRef.current) {
+      events.capture("connections_completed", { puzzleId: data.id, puzzleType });
+    }
+  }, [complete, data.id, puzzleType]);
 
   if (import.meta.env.DEV) {
     // @ts-ignore
@@ -321,6 +332,7 @@ export default function Connections({ data }: ConnectionsProps) {
         matchedCategory = category;
       }
     });
+    events.capture(correct ? "connections_guess_correct" : "connections_guess_incorrect", { puzzleId: data.id });
     setTimeout(() => {
       if (correct) {
         if (!matchedCategory) {
@@ -344,6 +356,7 @@ export default function Connections({ data }: ConnectionsProps) {
             return [...prevCorrectCategories, ...revealedCategories];
           });
           posthog.capture("connections_fail");
+          events.capture("connections_fail", { puzzleId: data.id });
         }
         // one away detection
         const categoryMistakes = data.categories.map((category) => {
@@ -358,6 +371,7 @@ export default function Connections({ data }: ConnectionsProps) {
         const oneAway = categoryMistakes.some((mistakes) => mistakes === 3);
         if (oneAway) {
           toast("One away...");
+          events.capture("connections_guess_one_away", { puzzleId: data.id });
           posthog.capture("connections_one_away");
         }
         posthog.capture("connections_mistake");

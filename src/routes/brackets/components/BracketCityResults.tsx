@@ -3,7 +3,7 @@ import type { BracketCityGame } from "@/lib/types";
 import { pb } from "@/main";
 import { ArrowLeftIcon, ExternalLinkIcon, TrophyIcon } from "lucide-react";
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import { Box, Button, ButtonGroup, Center, Heading, Image, Modal, Text, VStack } from "rsuite";
 
 interface BracketsResultsProps {
@@ -15,8 +15,7 @@ interface BracketsResultsProps {
 
 export default function BracketsResults({ open, onClose, onOpenLeaderboard, data }: BracketsResultsProps) {
   const navigate = useNavigate();
-
-  const [stats, setStatsOpen] = useState(false);
+  const params = useParams();
 
   return (
     <Modal open={open} onClose={onClose} dialogClassName="complete-dialog" centered size="fit-content" overflow={false}>
@@ -35,7 +34,7 @@ export default function BracketsResults({ open, onClose, onOpenLeaderboard, data
             <Text display={"inline"}> {data.puzzleSolution}</Text>
           </Box>
         </VStack>
-        {/* <Rating id={data.shortCode.toString()} /> */}
+        <Rating id={data.shortCode} />
         <ButtonGroup vertical block width={"100%"}>
           <Button
             onClick={() => {
@@ -48,9 +47,11 @@ export default function BracketsResults({ open, onClose, onOpenLeaderboard, data
           <Button onClick={onOpenLeaderboard} startIcon={<TrophyIcon />}>
             Leaderboard
           </Button>
-          <Button startIcon={<ExternalLinkIcon />} target="_blank" rel="" href={data.completionURL}>
-            Learn More
-          </Button>
+          {!params.id && (
+            <Button startIcon={<ExternalLinkIcon />} target="_blank" rel="" href={data.completionURL}>
+              Learn More
+            </Button>
+          )}
           {/* {pb.authStore.record && (
             <Button onClick={() => setStatsOpen(true)} startIcon={<ChartNoAxesColumnIcon />}>
               Stats
@@ -60,10 +61,10 @@ export default function BracketsResults({ open, onClose, onOpenLeaderboard, data
             appearance="default"
             startIcon={<ArrowLeftIcon />}
             onClick={() => {
-              //   if (params.date && params.date !== "today") {
-              //     navigate(`/brackets/archive`);
-              //     return;
-              //   }
+              if (params.date && params.date !== "today") {
+                navigate(`/brackets/archive`);
+                return;
+              }
               navigate("/");
             }}
           >

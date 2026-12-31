@@ -137,7 +137,6 @@ export default function ArchetypeScreen({ data }: { data: YearInReviewResponse }
               backImg={`/images/archetypes/card-${archetype}.webp`}
               onFlipChange={(isRevealed) => {
                 if (isRevealed) {
-                  posthog.capture("year-in-review-archetype-revealed", { archetype });
                   setRevealed(true);
                 }
                 setRevealedArchetypes((previous) => {

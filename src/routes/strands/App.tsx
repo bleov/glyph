@@ -7,6 +7,7 @@ import Strands from "./Components/Strands";
 import { useParams } from "react-router";
 import ArchivePage from "@/Components/ArchivePage";
 import PuzzleLoadError, { type PuzzleLoadErrorType } from "@/Components/PuzzleLoadError";
+import events from "@/lib/events";
 
 export default function App() {
   const [data, setData] = useState<StrandsGame | null>(null);
@@ -31,11 +32,13 @@ export default function App() {
         });
         setData(todayData);
         posthog.capture("load_strands");
+        events.capture("open_daily_puzzle", { puzzleId: todayData.id, type: "strands" });
       } else if (!isArchive) {
         const archiveData = await pb.collection("archive").getFirstListItem(`publication_date="${params.date}"`, { fields: "strands" });
         if (archiveData.strands !== null) {
           setData(archiveData.strands as StrandsGame);
           posthog.capture("load_archive_strands");
+          events.capture("open_archive_puzzle", { puzzleId: (archiveData.strands as StrandsGame).id, type: "strands" });
         } else {
           setError("NOT_ARCHIVED");
         }
@@ -70,5 +73,9 @@ export default function App() {
     );
   }
 
-  return <Content className="strands">{data ? <Strands data={data} /> : <Loader center />}</Content>;
+  return (
+    <Content className="strands">
+      {data ? <Strands data={data} puzzleType={params.date === "today" ? "daily" : "archive"} /> : <Loader center />}
+    </Content>
+  );
 }

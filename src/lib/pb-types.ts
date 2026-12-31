@@ -148,7 +148,7 @@ export type ArchiveRecord<Tbrackets = unknown, Tconnections = unknown, Tcryptic 
 export type AverageRatingsRecord<Trating = unknown> = {
 	count?: number
 	id: string
-	puzzle_id?: number
+	puzzle_id: string
 	rating?: null | Trating
 }
 
@@ -239,6 +239,7 @@ export const CustomPuzzleDataTypeOptions = {
 	"daily": "daily",
 	"connections": "connections",
 	"wordle": "wordle",
+	"brackets": "brackets",
 } as const
 export type CustomPuzzleDataTypeOptions = typeof CustomPuzzleDataTypeOptions[keyof typeof CustomPuzzleDataTypeOptions]
 export type CustomPuzzleDataRecord<Tauthor_name = unknown, Tavg_rating = unknown, Tcompletions = unknown, Tpuzzle = unknown> = {
@@ -261,6 +262,7 @@ export const CustomPuzzlesTypeOptions = {
 	"daily": "daily",
 	"connections": "connections",
 	"wordle": "wordle",
+	"brackets": "brackets",
 } as const
 export type CustomPuzzlesTypeOptions = typeof CustomPuzzlesTypeOptions[keyof typeof CustomPuzzlesTypeOptions]
 export type CustomPuzzlesRecord<Tpuzzle = unknown> = {
@@ -341,7 +343,7 @@ export type PuzzleStatsRecord<Taverage_time = unknown, Thighest_time = unknown, 
 export type RatingsRecord = {
 	created: IsoAutoDateString
 	id: string
-	puzzle_id?: number
+	puzzle_id: string
 	rating: number
 	updated: IsoAutoDateString
 }

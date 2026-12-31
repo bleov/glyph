@@ -33,6 +33,7 @@ import type { CustomPuzzlesResponse, ShapesRecord, UsersRecord } from "@/lib/pb-
 import PuzzleLoadError, { type PuzzleLoadErrorType } from "@/Components/PuzzleLoadError";
 import ArchivePage from "@/Components/ArchivePage";
 import { puzzleTimestampKey } from "./storage";
+import events from "@/lib/events";
 
 function App({ type }: { type: "mini" | "daily" | "midi" | "custom" }) {
   const [data, setData] = useState<CrosswordType | null>(null);
@@ -179,14 +180,6 @@ function App({ type }: { type: "mini" | "daily" | "midi" | "custom" }) {
   }, [type]);
 
   useEffect(() => {
-    if (user) {
-      posthog.identify(user.id, {
-        username: user.username
-      });
-    }
-  }, [user]);
-
-  useEffect(() => {
     if (!data?.id) return;
 
     const restoreSave = async () => {
@@ -252,6 +245,7 @@ function App({ type }: { type: "mini" | "daily" | "midi" | "custom" }) {
         if (options.includes("hardcore")) {
           setOptions((prev) => prev.filter((opt) => opt !== "hardcore"));
           posthog.capture("hardcore_invalidate");
+          events.capture("xwd_hardcore_invalidate", { puzzleId: data?.id });
           dialog.alert("Hardcore mode was invalidated because you left the tab. You can still continue in normal mode.");
           setPaused(true);
         }
@@ -374,6 +368,11 @@ function App({ type }: { type: "mini" | "daily" | "midi" | "custom" }) {
                   }
                   setModalState(null);
                   posthog.capture(restoredTime > 0 ? "continue_puzzle" : "start_puzzle", { puzzle: data.id });
+                  if (params.date === "today") {
+                    events.capture("open_daily_puzzle", { puzzleId: data.id, type });
+                  } else {
+                    events.capture("open_archive_puzzle", { puzzleId: data.id, type });
+                  }
                 }}
                 onTouchStart={() => {
                   startTouched.current = true;

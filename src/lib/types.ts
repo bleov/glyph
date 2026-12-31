@@ -199,7 +199,7 @@ export interface BracketCityGame {
   author: string;
   status: string;
   shortCode: string;
-  review: {
+  review?: {
     log: {
       author: string;
       ts: string;
@@ -212,6 +212,7 @@ export interface BracketCityGame {
   };
   initialPuzzle: string;
   solutions: Record<string, string>;
+  editorText?: string;
 }
 
 export type KrillionTier = "plankton" | "schooler" | "rare" | "deepcut" | "krillion";

@@ -12,9 +12,11 @@ import { pb } from "@/main";
 import usePersistence from "@/lib/usePersistence";
 import StrandsResults from "./StrandsResults";
 import StrandsLeaderboard from "./StrandsLeaderboard";
+import events from "@/lib/events";
 
 interface StrandsProps {
   data: StrandsGame;
+  puzzleType: "daily" | "archive";
 }
 
 export interface StrandsContextType {
@@ -43,7 +45,7 @@ export interface StrandsContextType {
 
 export const StrandsContext = createContext<StrandsContextType | undefined>(undefined);
 
-export default function Strands({ data }: StrandsProps) {
+export default function Strands({ data, puzzleType }: StrandsProps) {
   const [loading, setLoading] = useState(true);
   const [selectedCells, setSelectedCells] = useState<number[][]>([]);
   const [revealedCells, setRevealedCells] = useState<number[][][]>([]);
@@ -170,10 +172,19 @@ export default function Strands({ data }: StrandsProps) {
         hints_used: saveRef.current.hintsUsed,
         state: saveRef.current
       })
+      .then(() => {
+        events.capture("strands_submitted", { puzzleId: data.id, puzzleType });
+      })
       .catch(console.error);
 
     posthog.capture("strands_complete", { puzzleId: data.id });
-  }, [isComplete, revealedCells, spangramRevealedCells, data.id, data.printDate, data.themeWords.length]);
+  }, [isComplete, revealedCells, spangramRevealedCells, data.id, data.printDate, data.themeWords.length, puzzleType]);
+
+  useEffect(() => {
+    if (isComplete && saveReadyRef.current) {
+      events.capture("strands_completed", { puzzleId: data.id, puzzleType });
+    }
+  }, [isComplete, data.id, puzzleType]);
 
   if (loading) {
     return <Loader center />;
@@ -257,6 +268,7 @@ export default function Strands({ data }: StrandsProps) {
     if (Object.prototype.hasOwnProperty.call(data.themeCoords, word)) {
       removeHint();
       setRevealedCells([...revealedCells, [...cells]]);
+      events.capture("strands_guess_correct", { puzzleId: data.id, guess: word });
       if (constructedText.current) {
         constructedText.current.style.color = "var(--text-correct)";
       }
@@ -268,6 +280,7 @@ export default function Strands({ data }: StrandsProps) {
       removeHint();
       setSpangramRevealedCells(cells);
       setConstructedWord("SPANGRAM!");
+      events.capture("strands_spangram_found", { puzzleId: data.id, spangram: word });
       if (constructedText.current) {
         constructedText.current.style.color = "var(--spangram-bg)";
       }
@@ -284,6 +297,7 @@ export default function Strands({ data }: StrandsProps) {
         return;
       }
       setFoundHints([...foundHints, word]);
+      events.capture("strands_hint_word_found", { puzzleId: data.id, word });
       if (constructedText.current) {
         constructedText.current.style.color = "var(--hint-bg)";
       }
@@ -316,6 +330,7 @@ export default function Strands({ data }: StrandsProps) {
 
     const randomWord = notFoundWords[Math.floor(Math.random() * notFoundWords.length)];
     const coords = data.themeCoords[randomWord];
+    events.capture("strands_hint_used", { puzzleId: data.id });
     setRevealedHintCells([...coords]);
   }
 

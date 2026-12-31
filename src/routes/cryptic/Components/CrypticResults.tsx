@@ -3,6 +3,7 @@ import { ArrowLeftIcon, ExternalLinkIcon, TrophyIcon } from "lucide-react";
 import { useNavigate } from "react-router";
 import { useParams } from "react-router";
 import type { CrypticGame } from "@/lib/types";
+import Rating from "@/Components/Rating";
 
 interface CrypticResultsProps {
   open: boolean;
@@ -27,6 +28,7 @@ export default function CrypticResults({ open, onClose, onOpenLeaderboard, data,
             {resultText}
           </Heading>
         </VStack>
+        <Rating id={data.puzzleId} />
         <ButtonGroup vertical block width={"100%"}>
           <Button
             onClick={() => {
@@ -36,6 +38,9 @@ export default function CrypticResults({ open, onClose, onOpenLeaderboard, data,
           >
             Admire Puzzle
           </Button>
+          <Button onClick={onOpenLeaderboard} startIcon={<TrophyIcon />}>
+            Leaderboard
+          </Button>
           <Button
             startIcon={<ExternalLinkIcon />}
             onClick={() => {
@@ -43,9 +48,6 @@ export default function CrypticResults({ open, onClose, onOpenLeaderboard, data,
             }}
           >
             Explanation Video
-          </Button>
-          <Button onClick={onOpenLeaderboard} startIcon={<TrophyIcon />}>
-            Leaderboard
           </Button>
           <Button
             appearance="default"

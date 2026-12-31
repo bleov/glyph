@@ -12,6 +12,7 @@ import Nudge from "./Nudge";
 import ProfileCard from "./ProfileCard";
 import posthog from "posthog-js";
 import type { UsersRecord } from "@/lib/pb-types";
+import events from "@/lib/events";
 
 const pages = ["main", "list", "code", "mutual"] as const;
 
@@ -153,6 +154,7 @@ function FriendCode() {
               "friends+": [response.id]
             });
             posthog.capture("add_by_friend_code");
+            events.capture("add_friend_code");
             setResult(`Added ${response.username} as a friend`);
           } else {
             setResult("Invalid friend code");
@@ -250,6 +252,7 @@ function MutualPage() {
               onClick={() => {
                 posthog.capture("add_mutual_friend");
                 posthog.capture("add_friend");
+                events.capture("add_mutual_friend", { friend: friend.id });
                 setAdding((prev) => [...prev, friend.id]);
                 pb.collection("users")
                   .update(pb.authStore.record?.id || "", {
