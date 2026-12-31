@@ -106,6 +106,9 @@ export function useXwdPersistence() {
 
       leaderboard
         .create(record)
+        .then(() => {
+          events.capture("xwd_submitted", { puzzleId: data.id, type });
+        })
         .catch((err) => {
           console.warn("Leaderboard submit error, this may be intentional:", err);
         })
@@ -126,6 +129,9 @@ export function useXwdPersistence() {
     const results = checkBoard();
     if (results.totalCells > 0 && results.totalCells === results.totalCorrect) {
       setModalType("victory");
+      if (!alreadyCompleted) {
+        events.capture("xwd_completed", { puzzleId: data.id, type });
+      }
       if (!prefersReducedMotion && !alreadyCompleted) {
         fireworks();
       }
@@ -163,7 +169,8 @@ export function useXwdPersistence() {
     setModalType,
     submitScore,
     timeRef,
-    readOnly
+    readOnly,
+    type
   ]);
 
   return {
