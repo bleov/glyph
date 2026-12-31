@@ -5,6 +5,7 @@ import { pb } from "../main";
 import localforage from "localforage";
 import posthog from "posthog-js";
 import { useLocation } from "react-router";
+import events from "@/lib/events";
 
 export default function Rating({ id }: { id: string | number }) {
   const { pathname } = useLocation();
@@ -42,6 +43,7 @@ export default function Rating({ id }: { id: string | number }) {
         localforage.setItem(`rating-${id}`, e);
         fetchRating();
       });
+    events.capture("difficulty_rating", { puzzle_id: id, rating: e });
     posthog.capture("difficulty_rating", { puzzle_id: id, rating: e });
   }
 
