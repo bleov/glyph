@@ -13,21 +13,17 @@ import { GlobalState } from "@/lib/GlobalState.ts";
 import "@szhsin/react-menu/dist/core.css";
 import "@szhsin/react-menu/dist/index.css";
 import "@szhsin/react-menu/dist/transitions/zoom.css";
-import "react-simple-keyboard/build/css/index.css";
 import "rsuite/dist/rsuite-no-reset.css";
 import "./css/rsuite-reset.css";
 
 import "./css/App.css";
-import "./css/Index.css";
-import "./css/Cascades.css";
-import "./css/Connections.css";
 import CreateRouter from "./routes/custom/CreateRouter.tsx";
-import CustomPage from "./routes/custom/CustomPage.tsx";
 import GameRouter from "./routes/custom/GameRouter.tsx";
 import NotFound from "./routes/404/NotFound.tsx";
 import AppError from "./Components/AppError.tsx";
 
 const Index = lazy(() => import("./Index.tsx"));
+const CustomPage = lazy(() => import("./routes/custom/CustomPage.tsx"));
 const CrosswordApp = lazy(() => import("./routes/crossword/App.tsx"));
 const Cascades = lazy(() => import("./routes/cascades/App.tsx"));
 const ConnectionsApp = lazy(() => import("./routes/connections/App.tsx"));

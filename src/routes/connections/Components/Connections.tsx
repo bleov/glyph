@@ -12,6 +12,8 @@ import ConnectionsLeaderboard from "./ConnectionsLeaderboard";
 import posthog from "posthog-js";
 import events from "@/lib/events";
 
+import "@/css/Connections.css";
+
 export interface ConnectionsContextType {
   selectedCards: number[];
   setSelectedCards: Dispatch<SetStateAction<number[]>>;

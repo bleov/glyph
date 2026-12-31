@@ -7,6 +7,8 @@ import { ArrowLeftIcon, CircleCheckIcon, CircleIcon, HourglassIcon } from "lucid
 import { Link, useNavigate } from "react-router";
 import type { ArchiveRecord, PuzzleStateRecord } from "@/lib/pb-types";
 
+import "@/css/Archive.css";
+
 type ArchiveType = "connections" | "wordle" | "strands" | "cryptic" | "brackets" | "mini" | "daily" | "midi";
 
 export default function ArchivePage({

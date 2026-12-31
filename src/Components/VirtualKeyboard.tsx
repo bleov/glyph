@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { KeyboardReact } from "react-simple-keyboard";
 
+import "react-simple-keyboard/build/css/index.css";
+
 interface VirtualKeyboardProps {
   handleKeyDown: (event: KeyboardEvent, virtual: boolean) => void;
 }

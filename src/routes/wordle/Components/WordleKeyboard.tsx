@@ -1,6 +1,8 @@
 import { KeyboardReact } from "react-simple-keyboard";
 import { Box, Button, Center } from "rsuite";
 
+import "react-simple-keyboard/build/css/index.css";
+
 interface WordleKeyboardProps {
   handleKeyDown: (event: KeyboardEvent, virtual: boolean) => void;
   states: string[][];

@@ -26,6 +26,8 @@ import { pb } from "./main";
 import { Stats, type StatType } from "./Components/Stats";
 import { GlobalState } from "./lib/GlobalState";
 
+import "./css/Index.css";
+
 function LinkGroup({ children, title, titleIcon }: { children: React.ReactNode; title: string; titleIcon?: React.ReactNode }) {
   return (
     <List bordered hover size="md" className="link-group">

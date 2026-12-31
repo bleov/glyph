@@ -11,6 +11,8 @@ import AnswerInput from "./Components/AnswerInput";
 import ShapePreview from "./Components/ShapePreview";
 import PuzzleLoadError, { type PuzzleLoadErrorType } from "@/Components/PuzzleLoadError";
 
+import "@/css/Mini.css";
+
 export default function Create() {
   const [record, setRecord] = useState<CustomPuzzle | null>(null);
   const [data, setData] = useState<MiniCrossword | null>(null);

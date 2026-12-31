@@ -1,6 +1,8 @@
 import { KeyboardReact } from "react-simple-keyboard";
 import { Box } from "rsuite";
 
+import "react-simple-keyboard/build/css/index.css";
+
 interface CrytpicKeyboardProps {
   handleKeyDown: (event: KeyboardEvent, virtual: boolean) => void;
 }

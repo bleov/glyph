@@ -35,6 +35,8 @@ import ArchivePage from "@/Components/ArchivePage";
 import { puzzleTimestampKey } from "./storage";
 import events from "@/lib/events";
 
+import "@/css/Mini.css";
+
 function App({ type }: { type: "mini" | "daily" | "midi" | "custom" }) {
   const [data, setData] = useState<CrosswordType | null>(null);
   const [restoredTime, setRestoredTime] = useState<number>(-1);
