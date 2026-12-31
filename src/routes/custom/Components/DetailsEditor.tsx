@@ -1,7 +1,6 @@
-import copy from "copy-to-clipboard";
 import { CheckIcon, LinkIcon, PencilIcon, ShareIcon } from "lucide-react";
-import { useState, type Dispatch, type SetStateAction } from "react";
-import { Button, Checkbox, CheckboxGroup, Form, Modal, Text, VStack } from "rsuite";
+import { type Dispatch, type SetStateAction } from "react";
+import { Button, Checkbox, CheckboxGroup, Form, Modal, Text, useClipboard, VStack } from "rsuite";
 
 interface DetailsValue {
   title: string;
@@ -17,7 +16,7 @@ interface DetailsEditorProps {
 
 export default function DetailsEditor({ open, setOpen, details, setDetails }: DetailsEditorProps) {
   const shareEnabled = "share" in navigator;
-  const [wasCopied, setWasCopied] = useState(false);
+  const { copied: wasCopied, copy } = useClipboard();
 
   return (
     <Modal
@@ -65,12 +64,7 @@ export default function DetailsEditor({ open, setOpen, details, setDetails }: De
               onClick={() => {
                 if (!shareEnabled) {
                   if (wasCopied) return;
-                  copy(window.location.href.replace("/edit", "")).then(() => {
-                    setWasCopied(true);
-                    setTimeout(() => {
-                      setWasCopied(false);
-                    }, 2000);
-                  });
+                  void copy(window.location.href.replace("/edit", ""));
                 } else {
                   navigator
                     .share({
