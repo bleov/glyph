@@ -106,9 +106,6 @@ export function useXwdPersistence() {
 
       leaderboard
         .create(record)
-        .then(() => {
-          events.capture("xwd_submitted", { puzzleId: data.id, type });
-        })
         .catch((err) => {
           console.warn("Leaderboard submit error, this may be intentional:", err);
         })

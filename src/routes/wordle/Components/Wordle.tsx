@@ -228,9 +228,6 @@ export default function Wordle({ data, puzzleType }: { data: WordleGame; puzzleT
     };
     void leaderboard
       .create(record)
-      .then(() => {
-        events.capture("wordle_submitted", { puzzleId: data.id, puzzleType });
-      })
       .catch(() => {});
     posthog.capture("wordle_leaderboard_submit");
   }, [data.id, data.print_date, puzzleType, save]);

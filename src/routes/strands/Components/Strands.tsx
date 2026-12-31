@@ -172,9 +172,6 @@ export default function Strands({ data, puzzleType }: StrandsProps) {
         hints_used: saveRef.current.hintsUsed,
         state: saveRef.current
       })
-      .then(() => {
-        events.capture("strands_submitted", { puzzleId: data.id, puzzleType });
-      })
       .catch(console.error);
 
     posthog.capture("strands_complete", { puzzleId: data.id });

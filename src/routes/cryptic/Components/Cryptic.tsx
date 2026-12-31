@@ -115,12 +115,6 @@ export default function Cryptic({ data, puzzleType }: { data: CrypticGame; puzzl
     };
     void leaderboard
       .create(record)
-      .then(() => {
-        events.capture("cryptic_submitted", {
-          puzzleId: data.puzzleId,
-          puzzleType
-        });
-      })
       .catch(() => {});
     posthog.capture("cryptic_leaderboard_submit");
   }, [data.puzzleId, data.date, hints, puzzleType]);

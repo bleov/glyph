@@ -132,9 +132,6 @@ export default function BracketCity({ data, puzzleType }: { data: BracketCityGam
     };
     void leaderboard
       .create(record)
-      .then(() => {
-        events.capture("brackets_submitted", { puzzleId: data.shortCode, puzzleType });
-      })
       .catch(() => {});
     posthog.capture("brackets_leaderboard_submit");
   }, [data.shortCode, data.puzzleDate, puzzleType, save]);

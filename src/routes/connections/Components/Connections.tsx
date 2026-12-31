@@ -173,9 +173,6 @@ export default function Connections({ data, puzzleType }: ConnectionsProps) {
             order,
             guesses: saveRef.current.guesses
           })
-          .then(() => {
-            events.capture("connections_submitted", { puzzleId: data.id, puzzleType });
-          })
           .catch(console.error);
         posthog.capture("connections_leaderboard_submit");
       }
