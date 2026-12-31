@@ -4,7 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "concurrently \"bunx --bun vite --host --port 3000\" \"./scripts/pb_dev.sh\" --names \"vite,pb\" --kill-others --success first",
+    "dev": "bun run --parallel dev:vite dev:pb",
+    "dev:vite": "bunx --bun vite --host --port 3000",
+    "dev:pb": "./scripts/pb_dev.sh",
     "build": "bunx --bun tsc -b && bunx --bun vite build",
     "lint": "bunx --bun oxlint .",
     "preview": "bunx --bun vite preview",
@@ -42,7 +44,6 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
-    "concurrently": "^10.1.0",
     "dotenv": "^18.0.10",
     "oxlint": "1.100.0",
     "pocketbase-typegen": "^1.6.0",
