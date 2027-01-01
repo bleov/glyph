@@ -8,9 +8,9 @@ export default function HeartbeatProvider({ children }: { children: React.ReactN
   useEffect(() => {
     const interval = setInterval(() => {
       if (location.pathname !== "/" && document.hasFocus()) {
-        events.capture("heartbeat", { path: location.pathname });
+        events.capture("heartbeat", location.pathname);
       }
-    }, 5000);
+    }, 10000);
 
     return () => clearInterval(interval);
   }, [location.pathname]);
