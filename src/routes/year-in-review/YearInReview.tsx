@@ -13,7 +13,6 @@ import BreakdownScreen from "./Components/BreakdownScreen";
 import CalendarScreen from "./Components/CalendarScreen";
 import ArchetypeScreen from "./Components/ArchetypeScreen";
 import FinishScreen from "./Components/FinishScreen";
-import posthog from "posthog-js";
 
 type ReviewScreen = "start" | "crossword" | "breakdown" | "calendar" | "global" | "archetype" | "finish";
 
@@ -94,6 +93,20 @@ export default function YearInReview() {
     }
     setReviewScreen(sequence[currentIndex - 1]);
   }
+
+  return (
+    <Content className="year-in-review">
+      <Panel bordered>
+        <VStack spacing={16} alignItems={"center"}>
+          <Heading level={2}>Year in Review is resting...</Heading>
+          <Text>We'll be back next year!</Text>
+          <Link to={"/"}>
+            <Button startIcon={<ArrowLeftIcon />}> Back</Button>
+          </Link>
+        </VStack>
+      </Panel>
+    </Content>
+  );
 
   return (
     <Content className="year-in-review">

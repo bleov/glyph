@@ -1,6 +1,8 @@
 /// <reference path="../pb_data/types.d.ts" />
 
 routerAdd("GET", "/api/year-in-review", (e) => {
+  return e.json(410, { error: "Not available" });
+
   let user = e.auth;
   if (!user) {
     return e.json(401, { error: "Unauthorized" });
