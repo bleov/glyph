@@ -224,12 +224,6 @@ export default function Index() {
             statType="custom"
             onStatsClick={openStats}
           />
-          <LinkGroupItem
-            title="Year in Review"
-            link="/year-in-review"
-            imageSrc="/images/route-arrow-right.svg"
-            className="year-in-review"
-          />
         </LinkGroup>
       </CardGroup>
     </main>
