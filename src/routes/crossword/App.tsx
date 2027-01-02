@@ -475,7 +475,7 @@ function App({ type }: { type: "mini" | "daily" | "midi" | "custom" }) {
       />
 
       {type !== "custom" && isArchive && (
-        <Content className="connections">
+        <Content className="archive-container">
           <ArchivePage type={type} />
         </Content>
       )}

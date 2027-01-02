@@ -67,7 +67,7 @@ export default function App() {
 
   if (isArchive) {
     return (
-      <Content className="connections">
+      <Content className="archive-container">
         <ArchivePage type="strands" />
       </Content>
     );

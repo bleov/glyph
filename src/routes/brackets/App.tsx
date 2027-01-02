@@ -101,12 +101,16 @@ export default function App({ custom = false }: { custom?: boolean }) {
   }
 
   if (isArchive) {
-    return <Content className="connections">{<ArchivePage type="brackets" />}</Content>;
+    return <Content className="archive-container">{<ArchivePage type="brackets" />}</Content>;
   }
 
   return (
     <Container className="brackets" fontFamily={"monospace"}>
-      {data ? <BracketCity data={data} puzzleType={custom ? "custom" : params.date === "today" ? "daily" : "archive"} /> : <Loader center />}
+      {data ? (
+        <BracketCity data={data} puzzleType={custom ? "custom" : params.date === "today" ? "daily" : "archive"} />
+      ) : (
+        <Loader center />
+      )}
     </Container>
   );
 }

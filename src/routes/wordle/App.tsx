@@ -100,7 +100,7 @@ export default function App({ custom = false }: { custom?: boolean }) {
   }
 
   if (isArchive) {
-    return <Content className="connections">{<ArchivePage type="wordle" />}</Content>;
+    return <Content className="archive-container">{<ArchivePage type="wordle" />}</Content>;
   }
 
   return (

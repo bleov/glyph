@@ -68,7 +68,7 @@ export default function App() {
   }
 
   if (isArchive) {
-    return <Content className="connections">{<ArchivePage type="cryptic" />}</Content>;
+    return <Content className="archive-container">{<ArchivePage type="cryptic" />}</Content>;
   }
 
   return (

@@ -1,3 +1,9 @@
+.archive-container {
+  display: grid;
+  justify-content: center;
+  align-content: center;
+}
+
 .archive-calendar {
   min-height: 358px;
 }
